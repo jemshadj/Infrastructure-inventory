@@ -1,0 +1,22 @@
+# Never commit exports or backups from real use
+infra-backup-*.json
+infra-reminders*.ics
+*.ics
+*.csv
+
+# Certificates, keys and secrets
+*.pem
+*.key
+*.crt
+*.cer
+*.pfx
+*.p12
+*.jks
+.env
+.env.*
+
+# Misc
+node_modules/
+.DS_Store
+Thumbs.db
+*.swp

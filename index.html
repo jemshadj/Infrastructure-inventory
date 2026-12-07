@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infra Command Center</title>
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--tx:#1e2433;--mu:#6b7488;--bd:#e4e8f2;--ac:#6366f1;--ac2:#8b5cf6;--rd:#ef4444;--am:#d97706;--gn:#059669;--bl:#2563eb;--sh:0 4px 18px #1e243314}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx)}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-columns:262px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--bd);padding:14px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.prof{display:flex;gap:11px;align-items:center;padding:12px;border-radius:16px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;margin-bottom:6px;cursor:pointer}
+.prof b{display:block;font-size:15px}.prof small{color:#ffffffcc}
+.av{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:700;object-fit:cover;flex:none}
+.av.big{width:52px;height:52px;font-size:18px;border:2px solid #fff9}
+.sec{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--mu);margin:18px 8px 5px;font-weight:700}
+.ni{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:10px;cursor:pointer;font-weight:600;color:var(--tx);font-size:14px}
+.ni:hover{background:color-mix(in srgb,var(--ac) 10%,transparent)}.ni.on{background:linear-gradient(120deg,var(--ac),var(--ac2));color:#fff}
+.ni em{margin-left:auto;font-style:normal;font-size:11px;padding:0 7px;border-radius:99px;background:color-mix(in srgb,var(--mu) 18%,transparent)}.ni.on em{background:#fff3}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 24px;border-bottom:1px solid var(--bd);background:var(--card);position:sticky;top:0;z-index:5}
+.greet b{font-size:17px}.greet small{display:block;color:var(--mu)}
+main{padding:20px 24px;max-width:1300px}
+.ph{display:flex;gap:12px;align-items:center;margin-bottom:16px}.ph .pi{font-size:26px;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:var(--sh);border-radius:14px;padding:8px 11px}
+.ph h2{margin:0;font-size:21px}.ph p{margin:0;color:var(--mu)}
+button,input,select,textarea{font:inherit;color:var(--tx)}
+.btn{border:1px solid var(--bd);background:var(--card);padding:6px 12px;border-radius:99px;cursor:pointer;font-weight:600;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--ac)}.btn.p{background:linear-gradient(120deg,var(--ac),var(--ac2));color:#fff;border:0}.btn.d{color:var(--rd)}.btn.s{padding:3px 10px;font-size:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.bar.end{justify-content:flex-end;margin:16px 0 0}
+input,select,textarea{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:7px 10px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--ac) 45%,transparent)}
+.bar input{max-width:340px}textarea.mono,pre,.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:var(--sh);margin-bottom:6px}
+table{border-collapse:collapse;width:100%}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap;vertical-align:middle}
+th{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;background:color-mix(in srgb,var(--bg) 60%,var(--card))}
+tr:last-child td{border-bottom:0}tbody tr:hover td{background:color-mix(in srgb,var(--ac) 5%,transparent)}
+td.w{white-space:normal;min-width:200px}small{display:block;color:var(--mu);font-size:11.5px}.mu{color:var(--mu)}.done b{text-decoration:line-through;opacity:.55}
+.pill{--c:var(--mu);display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.r{--c:var(--rd)}.a{--c:var(--am)}.g{--c:var(--gn)}.b{--c:var(--bl)}.v{--c:var(--ac2)}
+.ip,[data-a=cp],[data-a=eye]{cursor:pointer}
+.tag{display:inline-block;background:color-mix(in srgb,var(--ac) 10%,transparent);border-radius:6px;padding:0 7px;margin:2px 3px 0 0;font-size:11.5px}
+.sw{display:flex;gap:9px;align-items:center}.sw i{font-style:normal;font-size:20px;background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:10px;padding:4px 7px}
+.grp{display:flex;align-items:center;gap:10px;margin:20px 0 9px;font-size:16px}.grp .gi{font-size:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.stat{--c:var(--ac);display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--c);border-radius:14px;padding:14px;cursor:pointer;box-shadow:var(--sh);transition:.15s}
+.stat:hover{transform:translateY(-2px)}.stat i{font-style:normal;font-size:24px;background:color-mix(in srgb,var(--c) 15%,transparent);border-radius:12px;padding:8px}
+.stat b{font-size:26px;line-height:1;display:block}.stat span{color:var(--mu);font-size:12.5px}
+.banner{background:color-mix(in srgb,var(--rd) 14%,var(--card));border:1px solid var(--rd);color:var(--rd);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-weight:600;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.pc,.acard{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;box-shadow:var(--sh)}.acard h4{margin:0 0 8px;font-size:15px}
+.pc .top2{display:flex;gap:10px;align-items:center;margin-bottom:8px}.pc .ln{margin:6px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pc .acts{margin-top:10px}
+pre{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:8px 0;white-space:pre-wrap;word-break:break-word;font-size:12.5px;max-height:220px;overflow:auto}
+.pts{margin:8px 0;padding:0;list-style:none}.pts li{display:flex;gap:9px;margin:7px 0}.pts li i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.tg{display:inline-block;width:40px;height:22px;border-radius:99px;background:color-mix(in srgb,var(--mu) 40%,transparent);position:relative;cursor:pointer;transition:.2s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}.tg.on{background:var(--gn)}.tg.on::after{left:21px}
+.arow{display:grid;grid-template-columns:1fr 110px auto;gap:6px;margin-bottom:6px}.pb{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.mp{border:1px solid var(--bd);border-radius:12px;padding:10px;background:var(--bg)}.mph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.mph b{font-size:16px}
+.mpg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mb{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 0;cursor:pointer;font-weight:600}.mb:hover{border-color:var(--ac)}
+.mb.on{background:linear-gradient(120deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}
+.prow{display:flex;gap:9px;margin-bottom:10px}.pn{flex:none;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:6px}
+.arow2{display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:6px}
+.drop{border:2px dashed var(--bd);border-radius:14px;padding:18px;text-align:center;color:var(--mu);cursor:pointer;margin-bottom:6px}.drop.on,.drop:hover{border-color:var(--ac);color:var(--ac)}
+.fic{font-size:26px;background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:12px;padding:6px 9px}
+.hasbg .side,.hasbg .top{background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(10px)}
+.hasbg .wrap,.hasbg .pc,.hasbg .acard,.hasbg .stat,.hasbg .mp,.hasbg nav button{background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:blur(6px)}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mu) 40%,transparent) transparent}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}#view>*{animation:up .3s ease both}
+@media(prefers-reduced-motion:reduce){#view>*{animation:none}}
+.pc,.acard{transition:.15s}.pc:hover,.acard:hover{transform:translateY(-2px)}
+@media(min-width:901px){.app.collapsed{grid-template-columns:1fr}.app.collapsed .side{display:none}}
+#bk{position:fixed;inset:0;background:#0007;z-index:15}
+.hero{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;padding:20px 22px;border-radius:20px;color:#fff;margin-bottom:14px;background:linear-gradient(120deg,var(--ac),var(--ac2));box-shadow:var(--sh);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-70px;width:220px;height:220px;border-radius:50%;background:#ffffff1f}.hero>*{position:relative;z-index:1}
+.hl{font-size:22px;font-weight:800}.hs{opacity:.92;margin-top:2px}.hb{display:flex;gap:8px;flex-wrap:wrap}
+.hero .btn{background:#ffffff26;border-color:#fff5;color:#fff}.hero .btn:hover{background:#ffffff42}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;box-shadow:var(--sh);min-width:0}.hasbg .card{background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:blur(6px)}
+.card h3{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px}.scr{max-height:340px;overflow:auto;padding-right:4px}
+.tli{margin:0 0 14px}.tlh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.tln{flex:1;min-width:140px}
+.trk{height:8px;border-radius:99px;background:color-mix(in srgb,var(--mu) 18%,transparent);overflow:hidden}.trk div{height:100%;border-radius:99px;transition:width .4s}
+.rli{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd)}.rli:last-of-type{border-bottom:0}
+.dn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.dn .lg div{display:flex;gap:7px;align-items:center;margin:4px 0}.dn .lg i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.bar2{display:grid;grid-template-columns:minmax(110px,150px) 1fr 26px;gap:8px;align-items:center;margin:8px 0;font-size:12.5px}
+.pts li .mv2{display:flex;gap:3px;flex:none}.pts li .mv2 .btn{padding:0 7px}.pn[draggable]{cursor:grab}.prow.dragging{opacity:.4}
+.empty{padding:28px;text-align:center;color:var(--mu)}
+dialog{border:1px solid var(--bd);border-radius:18px;background:var(--card);color:var(--tx);width:min(620px,95vw);padding:20px;box-shadow:0 20px 60px #0006;max-height:92vh;overflow:auto}
+dialog.wide{width:min(1100px,96vw)}dialog::backdrop{background:#0008;backdrop-filter:blur(2px)}
+.fh{font-size:17px;font-weight:700;margin-bottom:6px}label{display:block;margin:9px 0 3px;font-size:12px;color:var(--mu);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.grid .f{grid-column:1/-1}
+.sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.swb{border:2px solid var(--bd);border-radius:14px;padding:0;overflow:hidden;cursor:pointer;background:none}.swb.on{border-color:var(--ac)}
+.swb div{height:54px}.swb span{display:block;padding:6px;font-weight:600;font-size:12.5px;background:var(--card)}
+#lock{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));padding:16px}
+.lc{background:var(--card);border-radius:22px;padding:28px;width:min(400px,100%);text-align:center;box-shadow:0 20px 60px #0005;display:flex;flex-direction:column;gap:10px}
+.lc h2{margin:4px 0 0}.lc p{margin:0}.err{color:var(--rd);min-height:18px;font-size:13px}.lav{font-size:44px}.lc a{font-size:12px;color:var(--mu)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;z-index:99}#toast.on{opacity:1}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:fixed;left:0;top:0;z-index:20;width:270px;transform:translateX(-102%);transition:.2s}.side.open{transform:none;box-shadow:0 0 40px #0006}.burger{display:inline-block}main{padding:14px}.top{padding:10px 14px}}
+</style></head><body>
+<div id="lock"></div>
+<div id="bk" data-a="bkc" hidden></div>
+<div class="app" id="app" hidden>
+ <aside class="side" id="side"></aside>
+ <div><div class="top"><div style="display:flex;gap:10px;align-items:center"><button class="btn burger" data-a="burger" title="Show / hide menu">☰</button><div class="greet" id="greet"></div></div>
+  <div class="bar" style="margin:0"><button class="btn" data-a="themes">🎨 Theme</button><button class="btn" id="bSet">⚙️ Settings</button><button class="btn" id="bExp">⬇️ Backup</button><button class="btn" id="bImp">⬆️ Import</button><input type="file" id="fImp" accept=".json" hidden><button class="btn" data-a="lock">🔒 Lock</button></div></div>
+ <main id="view"></main></div>
+</div>
+<input type="file" id="fup" multiple hidden><input type="file" id="bgf" accept="image/*" hidden>
+<dialog id="dlg"><form method="dialog" id="frm"></form></dialog>
+<dialog id="mdl"><div id="mb"></div></dialog><div id="toast"></div>
+<script>
+const VK='infra_vault_v2',MK='infra_mode',PL='infra_plain_v3',OLD='infra_tracker_v1',PK='infra_prefs';
+const TH={
+ light:{n:'Light',bg:'#f3f5fb',card:'#ffffff',tx:'#1e2433',mu:'#6b7488',bd:'#e4e8f2',ac:'#6366f1',ac2:'#8b5cf6'},
+ dark:{n:'Dark',d:1,bg:'#0f121a',card:'#181c27',tx:'#e8ebf3',mu:'#8e98ad',bd:'#262c3a',ac:'#818cf8',ac2:'#a78bfa'},
+ midnight:{n:'Midnight',d:1,bg:'#0a1128',card:'#111b3d',tx:'#e6ecff',mu:'#8fa0d0',bd:'#1e2c5c',ac:'#38bdf8',ac2:'#6366f1'},
+ ocean:{n:'Ocean',bg:'#eaf6fb',card:'#ffffff',tx:'#0f2a3a',mu:'#5b7a8c',bd:'#cfe6f1',ac:'#0891b2',ac2:'#2563eb'},
+ forest:{n:'Forest',d:1,bg:'#0f1a14',card:'#17261d',tx:'#e4f3ea',mu:'#8fb09c',bd:'#25402f',ac:'#34d399',ac2:'#65a30d'},
+ sunset:{n:'Sunset',bg:'#fff5ec',card:'#ffffff',tx:'#3a2418',mu:'#8a6a58',bd:'#f3dcc8',ac:'#f97316',ac2:'#e11d48'},
+ rose:{n:'Rose',bg:'#fdf2f6',card:'#ffffff',tx:'#3b1626',mu:'#8c6577',bd:'#f5d7e3',ac:'#ec4899',ac2:'#a855f7'},
+ mocha:{n:'Mocha',d:1,bg:'#1c1612',card:'#2a2119',tx:'#f1e7dc',mu:'#b3a08c',bd:'#3d3025',ac:'#f59e0b',ac2:'#ea580c'}};
+const ENV=['Production','Staging','UAT','Dev','DR'],EI={Production:'🚀',Staging:'🧪',UAT:'🧭',Dev:'💻',DR:'🛡️',Other:'📁'};
+const SW=['Web Server','Application','Database (RDBMS)','MongoDB / NoSQL','Cache','CI/CD','Search','Storage','Other'];
+const CG=['Department Officer','Office Staff','Vendor / Other'],CI={'Department Officer':'🏛️','Office Staff':'🧑‍💼','Vendor / Other':'🤝'};
+const NC=['Linux','Docker','Git','SQL','MongoDB','Jenkins','Nginx','Network','Other'],NI={Linux:'🐧',Docker:'🐳',Git:'🌿',SQL:'🗄️',MongoDB:'🍃',Jenkins:'🛠️',Nginx:'🌐',Network:'📡',Other:'📌'};
+const FC=['Certificates & Keys','Network Diagrams','Configs','Documents & Letters','Invoices / Bills','Other'],FI={'Certificates & Keys':'🔐','Network Diagrams':'🗺️',Configs:'⚙️','Documents & Letters':'📄','Invoices / Bills':'🧾',Other:'📎'};
+const T={
+ servers:{t:'Server',f:[{k:'name',l:'Server name',req:1},{k:'ip',l:'Private IP',req:1},{k:'env',l:'Environment',s:ENV},{k:'dc',l:'Data center',ph:'DC1'},
+  {k:'os',l:'OS',ph:'Ubuntu 22.04.4 LTS'},{k:'machine',l:'Machine',s:['VM','Physical']},{k:'type',l:'Software type',s:SW},{k:'storage',l:'Storage',ph:'500 GB'},
+  {k:'apps',l:'Installed apps and their ports',f:1,type:'apps'},{k:'dba',l:'System DBA'},{k:'dbaph',l:'DBA phone'},{k:'notes',l:'Notes',f:1,a:1}]},
+ conns:{t:'Firewall access',f:[{k:'service',l:'Service',req:1,ph:'Jenkins, OpenSearch, SSH...'},{k:'port',l:'Port',req:1,ph:'22, 443, 9200'},
+  {k:'src',l:'Source (name/IP)',req:1,dl:1},{k:'dst',l:'Destination (name/IP)',req:1,dl:1},{k:'start',l:'Access granted on',type:'date',def:1},{k:'expiry',l:'Access expires on',type:'date'},
+  {k:'ticket',l:'Ticket / request no.',f:1},{k:'notes',l:'Notes',f:1,a:1}]},
+ ssl:{t:'SSL certificate',f:[{k:'domain',l:'Domain / URL',req:1},{k:'server',l:'Server',dl:1},{k:'expiry',l:'SSL expires on',type:'date',req:1},{k:'issuer',l:'Issuer / CA'},{k:'notes',l:'Notes',f:1,a:1}]},
+ contacts:{t:'Contact',f:[{k:'name',l:'Name',req:1},{k:'group',l:'Group',s:CG},{k:'role',l:'Designation'},{k:'dept',l:'Department'},{k:'email',l:'Primary email',type:'email'},{k:'phone',l:'Primary mobile',type:'tel'},
+  {k:'emails',l:'Alternative emails',f:1,type:'multi',it:'email',add:'alternative email'},{k:'phones',l:'Alternative mobile numbers',f:1,type:'multi',it:'tel',add:'alternative mobile'},{k:'notes',l:'Handles / regular queries',f:1,a:1}]},
+ tasks:{t:'Task',f:[{k:'title',l:'Title (heading)',req:1,f:1,pol:1,ph:'Short heading, e.g. Renew SSL for webapp'},{k:'notes',l:'Description',f:1,a:1,rows:3,ph:'Details of the work to be done'},{k:'due',l:'Due date',type:'date'},{k:'priority',l:'Priority',s:['High','Medium','Low'],dv:'Medium'},
+  {k:'status',l:'Status',s:['Pending','In progress','Done']},{k:'remind',l:'Reminder',s:['On','Off']}]},
+ monthly:{t:'Monthly highlights',f:[{k:'m',l:'Choose month',type:'monthpick',f:1,def:2},{k:'pts',l:'Key points (5 by default, add more if needed)',f:1,type:'pts'}]},
+ tests:{t:'Test account',f:[{k:'app',l:'Application / system',req:1,o:1},{k:'role',l:'Role',req:1,o:['Admin','Manager','Officer','Clerk','User','Viewer']},{k:'username',l:'Username',req:1},
+  {k:'pw',l:'Password (test accounts only!)',type:'password'},{k:'env',l:'Environment',s:['Local','Dev','UAT','Staging']},{k:'url',l:'URL'},{k:'notes',l:'Notes',f:1,a:1}]},
+ quick:{t:'Quick note',f:[{k:'title',l:'Title',req:1,f:1,pol:1},{k:'content',l:'Content',f:1,a:1,rows:5},{k:'notes',l:'Notes',f:1,a:1,rows:2}]},
+ files:{t:'File',f:[{k:'name',l:'File name',req:1},{k:'cat',l:'Category',s:FC},{k:'notes',l:'Description',f:1,a:1}]},
+ notes:{t:'Note / command',f:[{k:'title',l:'Title',req:1},{k:'cat',l:'Category',type:'catsel'},{k:'content',l:'Content / command',f:1,a:1,rows:6,mono:1,nopol:1}]}};
+const TABS={quick:'Add quick note',files:'Upload files',servers:'Add server',conns:'New access',ssl:'Add certificate',contacts:'Add contact',tasks:'Add task',monthly:'Add month',tests:'Add account',notes:'Add note'};
+const PT={dash:['📊','Dashboard','Your infrastructure and work at a glance'],servers:['🖥️','Servers','Machines, IPs, OS, software, apps and DBA contacts'],apps:['🧩','Apps & Ports','Which app runs on which server and port'],
+ conns:['🔥','Firewall Access','Access requested on the firewall, with expiry dates and history'],ssl:['🔐','SSL Certificates','Certificate expiry tracker'],contacts:['👥','Contacts','Department officers, office staff and regular contacts'],
+ tasks:['✅','Tasks & Reminders','Work to be done. Switch each reminder on or off any time'],monthly:['🗓️','Monthly Highlights','Five key points for every month'],tests:['🧪','Test Accounts','Usernames by role for local and test systems'],notes:['📒','Notes & Commands','Command syntax and reference notes'],quick:['⚡','Quick Notes','Jot down a title, the content and a note'],files:['📁','Important Files','Certificates, diagrams, configs and documents kept safely in this browser']};
+const NAV=[['Overview',['dash']],['Infrastructure',['servers','apps','conns','ssl']],['People',['contacts']],['Work',['tasks','monthly','quick']],['Reference',['tests','notes','files']]];
+const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=new Date(new Date().toDateString()),days=d=>Math.round((new Date(d+'T00:00:00')-today)/864e5);
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=u=>{let s='';for(const x of new Uint8Array(u))s+=String.fromCharCode(x);return btoa(s)},ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let PF={};try{PF=JSON.parse(localStorage.getItem(PK))||{}}catch(e){}
+const savePF=()=>{try{localStorage.setItem(PK,JSON.stringify(PF))}catch(e){}};
+let db,KEY_,SALT,PROT=false,FH=null,VB='',tab='dash',q='',pq=Promise.resolve();
+const norm=d=>{d=d||{};const o={fk:d.fk||'',bg:Object.assign({k:'none',img:'',dim:25},d.bg),set:Object.assign({email:'',lead:30},d.set),prof:Object.assign({name:'',pic:''},d.prof)};['servers','conns','ssl','hist','contacts','tasks','monthly','tests','notes','files','quick'].forEach(k=>o[k]=d[k]||[]);return o};
+async function kdf(pw,salt){const m=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function pack(snap,pr,k,sa){if(!pr)return snap;const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(snap));return JSON.stringify({salt:b64(sa),iv:b64(iv),ct:b64(ct)})}
+async function persist(out,pr){VB=out;if(FH)await wtext(FH,'infra-data.json',out);else if(pr){localStorage.setItem(VK,out);localStorage.removeItem(PL)}else{localStorage.setItem(PL,out);localStorage.removeItem(VK)}}
+function save(){const snap=JSON.stringify(db),k=KEY_,sa=SALT,pr=PROT;pq=pq.then(async()=>persist(await pack(snap,pr,k,sa),pr)).catch(()=>alert('Could not save your data. If you use a data folder, open Settings and reconnect it, or use Backup.'))}
+const vblob=()=>FH?VB:localStorage.getItem(VK);
+/* ---------- data folder (File System Access API) ---------- */
+async function wtext(dir,name,text){const fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(text);await w.close()}
+async function wbin(dir,id,o){const u=new Uint8Array(12+o.data.byteLength);u.set(new Uint8Array(o.iv),0);u.set(new Uint8Array(o.data),12);const fh=await dir.getFileHandle(id+'.bin',{create:true}),w=await fh.createWritable();await w.write(u);await w.close()}
+async function ffput(o){await wbin(await FH.getDirectoryHandle('files',{create:true}),o.id,o)}
+async function ffraw(id){try{const d=await FH.getDirectoryHandle('files'),f=await(await d.getFileHandle(id+'.bin')).getFile(),u=new Uint8Array(await f.arrayBuffer());return{id,iv:u.slice(0,12),data:u.slice(12).buffer}}catch(e){return null}}
+async function ffdel(id){try{await(await FH.getDirectoryHandle('files')).removeEntry(id+'.bin')}catch(e){}}
+function showReconnect(msg){const L=$('#lock');L.hidden=false;
+ L.innerHTML=`<div class="lc"><div class="lav">📂</div><h2>Reconnect your data folder</h2><p class="mu">${msg}</p>${FH?'<button class="btn p" id="rc">🔓 Allow access to the folder</button>':''}<button class="btn" id="rch">📁 Choose the folder</button><a href="#" id="run">Stop using a folder (switch back to browser storage)</a><div id="le" class="err"></div></div>`;
+ if(FH)$('#rc').onclick=async()=>{try{if(await FH.requestPermission({mode:'readwrite'})==='granted')return loadFolder();$('#le').textContent='Permission was not granted.'}catch(e){$('#le').textContent='Could not access the folder: '+e.message}};
+ $('#rch').onclick=async()=>{try{const h=await showDirectoryPicker({id:'infra-data',mode:'readwrite'});FH=h;await hput(h);loadFolder()}catch(e){if(e.name!=='AbortError')$('#le').textContent='Could not open that folder: '+e.message}};
+ $('#run').onclick=e=>{e.preventDefault();if(confirm('Stop using the folder and start with browser storage? The files in your folder are NOT deleted.')){localStorage.removeItem(MK);hdel().catch(()=>{});location.reload()}}}
+async function bootFolder(){let h=null;try{h=await hget()}catch(e){}
+ if(!h||!h.getFileHandle)return showReconnect('The link to your data folder was lost. Choose the folder again.');
+ FH=h;let pm='prompt';try{pm=await h.queryPermission({mode:'readwrite'})}catch(e){}
+ if(pm==='granted')return loadFolder();showReconnect('Your browser needs your permission to open the folder “'+esc(h.name)+'” again.')}
+async function loadFolder(){let txt,j;
+ try{txt=await(await(await FH.getFileHandle('infra-data.json')).getFile()).text();j=JSON.parse(txt)}catch(e){return showReconnect('Could not read infra-data.json in “'+esc(FH?FH.name:'')+'”. Choose the folder that holds your data, or switch back to browser storage.')}
+ VB=txt;if(j.ct)showLock(false);else{db=norm(j);PROT=false;start()}}
+async function chooseFolder(){
+ if(!window.showDirectoryPicker)return alert('This browser cannot save to a folder. Use Chrome, Edge, Brave or Opera, or use Backup.');
+ let h;try{h=await showDirectoryPicker({id:'infra-data',mode:'readwrite'})}catch(e){if(e.name!=='AbortError')alert('That folder cannot be used: '+e.message+'\n\nTip: create a new folder (for example InfraData) and choose it.');return}
+ try{if(FH&&await FH.isSameEntry(h))return toast('That folder is already in use')}catch(e){}
+ let has=false;try{await h.getFileHandle('infra-data.json');has=true}catch(e){}
+ try{await pq;
+  if(has&&confirm('This folder already contains Infra Command Center data.\n\nOK = switch to the data in this folder (your current data is not changed)\nCancel = overwrite it with the data you have now')){await hput(h);localStorage.setItem(MK,'folder');location.reload();return}
+  toast('Saving to the folder…',3000);
+  const out=await pack(JSON.stringify(db),PROT,KEY_,SALT),dir=await h.getDirectoryHandle('files',{create:true});
+  for(const m of db.files){const r=await fraw(m.id);if(r)await wbin(dir,m.id,r)}
+  await wtext(h,'infra-data.json',out);
+  if(await(await(await h.getFileHandle('infra-data.json')).getFile()).text()!==out)throw new Error('The saved file could not be verified');
+  const was=FH;FH=h;await hput(h);localStorage.setItem(MK,'folder');VB=out;
+  if(!was){localStorage.removeItem(VK);localStorage.removeItem(PL);for(const m of db.files)await idel(m.id).catch(()=>{})}
+  render();toast('Your data is now saved in the folder “'+h.name+'” 📂',3500)}
+ catch(e){alert('Could not move your data to that folder: '+e.message)}}
+async function moveBack(){if(!FH)return;if(!confirm('Move your data back into this browser?\n\nThe files in the folder are left untouched.'))return;
+ try{await pq;const out=await pack(JSON.stringify(db),PROT,KEY_,SALT);
+  for(const m of db.files){const r=await fraw(m.id);if(r)await iput({id:m.id,iv:r.iv,data:r.data})}
+  localStorage.setItem(PROT?VK:PL,out);localStorage.removeItem(PROT?PL:VK);FH=null;localStorage.removeItem(MK);hdel().catch(()=>{});render();toast('Your data is now stored in this browser')}
+ catch(e){alert('Could not move the data back: '+e.message)}}
+async function okPw(pw){try{const b=JSON.parse(vblob());await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(b.iv)},await kdf(pw,ub(b.salt)),ub(b.ct));return true}catch(e){return false}}
+function toast(m,ms){const t=$('#toast');t.textContent=m;t.className='on';setTimeout(()=>t.className='',ms||1800)}
+function theme(id){const t=TH[id]||TH.light,r=document.documentElement.style;['bg','card','tx','mu','bd','ac','ac2'].forEach(k=>r.setProperty('--'+k,t[k]));
+ const c=t.d?{rd:'#f87171',am:'#fbbf24',gn:'#34d399',bl:'#60a5fa'}:{rd:'#ef4444',am:'#d97706',gn:'#059669',bl:'#2563eb'};for(const k in c)r.setProperty('--'+k,c[k]);
+ r.setProperty('--sh',t.d?'0 4px 18px #0007':'0 4px 18px #1e243314');r.colorScheme=t.d?'dark':'light';PF.theme=id;savePF()}
+theme(PF.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+const greet=()=>{const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
+const ini=n=>(n||'').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'👤';
+const hue=s=>[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
+const me=()=>db.prof.pic?`<img class="av big" src="${db.prof.pic}" alt="">`:`<span class="av big">${esc(ini(db.prof.name))}</span>`;
+const cav=n=>`<span class="av" style="background:hsl(${hue(n||'?')} 60% 48%)">${esc(ini(n))}</span>`;
+/* ---------- lock / vault ---------- */
+function showLock(setup,legacy){const L=$('#lock');L.hidden=false;
+ L.innerHTML=`<form class="lc" id="lf"><div class="lav">${PF.name&&!setup?`<span class="av big" style="width:72px;height:72px;font-size:26px;margin:auto">${esc(ini(PF.name))}</span>`:'🛰️'}</div>
+ <h2>${setup?'Welcome 👋':greet()+(PF.name?', '+esc(PF.name):'')}</h2>
+ <p class="mu">${setup?'Tell us your name to get started.'+(legacy?' Your existing data was found and will be kept.':'')+' A password is optional: you can switch it on or off any time in Settings.':'Enter your password to open Infra Command Center.'}</p>
+ ${setup?`<input id="ln" placeholder="Your name" required><label style="display:flex;gap:8px;align-items:center;margin:2px 0;color:var(--tx);font-size:13px"><input type="checkbox" id="lu" style="width:auto"> 🔒 Protect with a password</label><div id="pwb" hidden style="display:flex;flex-direction:column;gap:10px"><input id="lp" type="password" placeholder="Password (min 6 characters)" autocomplete="new-password"><input id="lp2" type="password" placeholder="Confirm password" autocomplete="new-password"></div>`:`<input id="lp" type="password" placeholder="Password" required autocomplete="current-password">`}
+ <div id="le" class="err"></div><button class="btn p">${setup?'🚀 Get started':'🔓 Unlock'}</button>${setup?'':'<a href="#" id="lr">Forgot password? Reset (erases data)</a>'}</form>`;
+ (setup?$('#ln'):$('#lp')).focus();
+ if(setup)$('#lu').onchange=e=>{$('#pwb').hidden=!e.target.checked};
+ else $('#lr').onclick=e=>{e.preventDefault();if(FH){if(confirm('Unlink the data folder and start fresh? The data file inside your folder is NOT deleted.')){localStorage.removeItem(MK);hdel().catch(()=>{});location.reload()}return}if(confirm('This erases all data stored in this browser. Import a backup afterwards if you have one. Continue?')){localStorage.removeItem(VK);localStorage.removeItem(PL);localStorage.removeItem(OLD);try{indexedDB.deleteDatabase('infra_files')}catch(x){}location.reload()}};
+ $('#lf').onsubmit=async e=>{e.preventDefault();const er=$('#le');er.textContent='';
+  try{if(setup){const nm=$('#ln').value.trim(),use=$('#lu').checked,pw=$('#lp').value;
+     if(use){if(pw.length<6)return er.textContent='Use at least 6 characters.';if(pw!==$('#lp2').value)return er.textContent='Passwords do not match.'}
+     let old;try{old=JSON.parse(localStorage.getItem(OLD))}catch(x){}
+     db=norm(old);db.prof.name=nm;PF.name=nm;savePF();
+     if(use){SALT=crypto.getRandomValues(new Uint8Array(16));KEY_=await kdf(pw,SALT)}PROT=use;
+     save();await pq;if(localStorage.getItem(use?VK:PL))localStorage.removeItem(OLD);start()}
+   else{const pw=$('#lp').value,b=JSON.parse(vblob());SALT=ub(b.salt);const k=await kdf(pw,SALT);db=norm(JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(b.iv)},k,ub(b.ct)))));KEY_=k;PROT=true;start()}}
+  catch(x){er.textContent=setup?'Something went wrong: '+x.message:'Wrong password.'}}}
+async function boot(){
+ if(localStorage.getItem(MK)==='folder')return bootFolder();
+ if(localStorage.getItem(VK)){if(!(window.crypto&&crypto.subtle)){$('#lock').innerHTML='<div class="lc"><h2>Secure context needed</h2><p>Open this file directly in Chrome, Edge or Firefox.</p></div>';return}return showLock(false)}
+ const pl=localStorage.getItem(PL);if(pl){try{db=norm(JSON.parse(pl));PROT=false;return start()}catch(e){}}
+ let old=false;try{old=!!JSON.parse(localStorage.getItem(OLD)).servers}catch(e){}showLock(true,old)}
+let idle;function bump(){clearTimeout(idle);idle=setTimeout(()=>{if(PROT)location.reload()},15*60e3)}
+function start(){$('#lock').hidden=true;$('#lock').innerHTML='';$('#app').hidden=false;
+ db.conns=db.conns.filter(r=>{if(r.expiry&&days(r.expiry)<-7){db.hist.push({...r,archivedOn:iso(today),reason:'Expired'});return false}return true});save();
+ ['click','keydown','mousemove'].forEach(e=>addEventListener(e,bump));if(PF.sb)$('#app').classList.add('collapsed');bump();hdr();applyBg();render()}
+function hdr(){const h=new Date().getHours();$('#greet').innerHTML=`<b>${h<12?'🌅':h<17?'☀️':'🌙'} ${greet()}, ${esc(db.prof.name||'there')}!</b><small>${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small>`}
+/* ---------- helpers ---------- */
+const parseApps=s=>(s||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.indexOf(':');return i<0?{n:x,p:''}:{n:x.slice(0,i).trim(),p:x.slice(i+1).trim()}});
+function badge(d,w){if(!d)return'<span class="pill">no date</span>';const n=days(d),x=w||'Expired';
+ if(n<0)return`<span class="pill r">⛔ ${x} ${-n}d ago</span>`;if(n===0)return`<span class="pill r">🚨 ${w?'Due':'Expires'} today</span>`;
+ return`<span class="pill ${n<=(w?3:db.set.lead)?'a':'g'}">${n<=(w?3:db.set.lead)?'⏳':'✅'} ${n} day${n>1?'s':''} left</span>`}
+const route=r=>`<span class="pill b mono">${esc(r.src)}</span> <span class="mu">➜</span> <span class="pill v mono">${esc(r.dst)}</span>`;
+function sico(r){const s=((r.service||'')+' '+r.port).toLowerCase();return/ssh|\b22\b/.test(s)?'🔑':/443|https|ssl/.test(s)?'🔒':/jenkins/.test(s)?'🛠️':/opensearch|elastic|9200/.test(s)?'🔎':/redis/.test(s)?'⚡':/mongo/.test(s)?'🍃':/sql|db|3306|5432/.test(s)?'🗄️':'🔌'}
+function swico(t){t=(t||'').toLowerCase();return/web|nginx|apache/.test(t)?'🌐':/rdbms|database|sql/.test(t)?'🗄️':/mongo|nosql/.test(t)?'🍃':/app/.test(t)?'📦':/cache|redis/.test(t)?'⚡':/ci|jenkins/.test(t)?'🛠️':/search/.test(t)?'🔎':/storage/.test(t)?'💾':'🧩'}
+function expiries(){const o=[];
+ db.conns.forEach(r=>r.expiry&&o.push({kind:'Firewall',what:`${r.service} port ${r.port}: ${r.src} -> ${r.dst}`,html:`${sico(r)} <b>${esc(r.service)}</b> :${esc(r.port)} ${route(r)}`,date:r.expiry,ref:r.ticket}));
+ db.ssl.forEach(r=>r.expiry&&o.push({kind:'SSL',what:`${r.domain}${r.server?' on '+r.server:''}`,html:`🔐 <b>${esc(r.domain)}</b>${r.server?' <span class="mu">on '+esc(r.server)+'</span>':''}`,date:r.expiry}));
+ return o.sort((a,b)=>a.date.localeCompare(b.date))}
+const rem=()=>db.tasks.filter(t=>t.remind!=='Off'&&t.status!=='Done'&&t.due&&days(t.due)<=3).sort((a,b)=>a.due.localeCompare(b.due));
+const kindPill=k=>k==='SSL'?'<span class="pill v">🔐 SSL</span>':'<span class="pill a">🔥 Firewall</span>';
+const PR={High:'r',Medium:'a',Low:'g'},ST={Done:'g','In progress':'v',Pending:'b'};
+const tbl=(h,rows,msg)=>`<div class="wrap"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${h.length}" class="empty">${msg}</td></tr>`}</tbody></table></div>`;
+const grp=(i,t,n)=>`<div class="grp"><span class="gi">${i}</span><b>${esc(t)}</b><span class="pill b">${n}</span></div>`;
+const act=(k,i,extra='')=>`${extra}<button class="btn s" data-a="edit" data-k="${k}" data-i="${i}">✏️ Edit</button> <button class="btn s d" data-a="${k==='conns'?'arch':'del'}" data-k="${k}" data-i="${i}" title="${k==='conns'?'Move to history':'Delete'}">${k==='conns'?'📦':'🗑️'}</button>`;
+const match=r=>!q||JSON.stringify(r).toLowerCase().includes(q);
+const CNT=()=>({servers:db.servers.length,conns:db.conns.length,ssl:db.ssl.length,contacts:db.contacts.length,tasks:db.tasks.filter(t=>t.status!=='Done').length,monthly:db.monthly.length,tests:db.tests.length,notes:db.notes.length,files:db.files.length,quick:db.quick.length});
+function nav(){const c=CNT();$('#side').innerHTML=`<div class="prof" data-a="settings">${me()}<div><b>${esc(db.prof.name||'Your name')}</b><small>${PROT?'🔒':'🔓'} Infra Hub${FH?' · 📂 '+esc(FH.name):''}</small></div></div>`+
+ NAV.map(([s,ks])=>`<div class="sec">${s}</div>`+ks.map(k=>`<button class="ni ${tab===k?'on':''}" data-a="go" data-v="${k}"><span>${PT[k][0]}</span>${PT[k][1]}${c[k]!=null?`<em>${c[k]}</em>`:''}</button>`).join('')).join('')}
+function render(){nav();const[ic,ti,ds]=PT[tab],ph=`<div class="ph"><span class="pi">${ic}</span><div><h2>${ti}</h2><p>${ds}</p></div></div>`;
+ if(tab==='dash')return dash(ph);
+ $('#view').innerHTML=ph+`<div class="bar"><input id="q" placeholder="🔍 Search ${tab==='apps'?'app, port, server':'anything here'}..." value="${esc(q)}">${TABS[tab]?`<button class="btn p" data-a="add" data-k="${tab}">➕ ${TABS[tab]}</button>`:''}${tab==='conns'?`<button class="btn" data-a="hist">🕘 History (${db.hist.length})</button>`:''}${TABS[tab]?`<button class="btn" data-a="csv" data-k="${tab}">📄 CSV</button>`:''}${TABS[tab]||tab==='apps'?`<button class="btn" data-a="pdf" data-k="${tab}">📕 PDF</button>`:''}</div><div id="res"></div>`;
+ $('#q').oninput=e=>{q=e.target.value.toLowerCase();paint()};paint()}
+function paint(){$('#res').innerHTML={servers:servH,apps:appH,conns:connH,ssl:sslH,contacts:contH,tasks:taskH,monthly:monH,tests:testH,notes:noteH,files:fileH,quick:quickH}[tab]();if(tab==='files')bindDrop()}
+/* ---------- dashboard ---------- */
+const PAL=['var(--ac)','var(--ac2)','var(--gn)','var(--am)','var(--bl)','var(--rd)','#14b8a6','#ec4899'];
+const nodata='<div class="empty" style="padding:14px">No data yet</div>';
+function donut(data){const tot=data.reduce((a,x)=>a+x[1],0);if(!tot)return nodata;const C=2*Math.PI*40;let off=0;
+ const sg=data.map(([l,n],i)=>{const len=n/tot*C,t=`<circle r="40" cx="60" cy="60" fill="none" style="stroke:${PAL[i%PAL.length]}" stroke-width="16" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=len;return t}).join('');
+ return`<div class="dn"><svg viewBox="0 0 120 120" width="130" height="130">${sg}<text x="60" y="60" text-anchor="middle" font-size="22" font-weight="700" style="fill:var(--tx)">${tot}</text><text x="60" y="76" text-anchor="middle" font-size="9" style="fill:var(--mu)">servers</text></svg><div class="lg">${data.map(([l,n],i)=>`<div><i style="background:${PAL[i%PAL.length]}"></i>${EI[l]||''} ${esc(l)} <b>${n}</b></div>`).join('')}</div></div>`}
+function bars(data){const mx=Math.max(1,...data.map(x=>x[1]));return data.map(([l,n],i)=>`<div class="bar2"><span>${swico(l)} ${esc(l)}</span><div class="trk"><div style="width:${n/mx*100}%;background:${PAL[i%PAL.length]}"></div></div><b>${n}</b></div>`).join('')||nodata}
+function tline(ex){const L=db.set.lead;return ex.map(e=>{const n=days(e.date),pct=n<=0?100:n>=L?6:Math.round((1-n/L)*94)+6,c=n<=0?'var(--rd)':n<=L?'var(--am)':'var(--gn)';
+ return`<div class="tli"><div class="tlh">${kindPill(e.kind)}<span class="tln">${e.html}</span>${badge(e.date)}</div><div class="trk"><div style="width:${pct}%;background:${c}"></div></div><small>${e.date}${e.ref?' · 🎫 '+esc(e.ref):''}</small></div>`}).join('')}
+function dash(ph){
+ const ex=expiries(),due=ex.filter(e=>days(e.date)<=db.set.lead),hot=ex.filter(e=>days(e.date)<=0),tr=rem(),trh=tr.filter(t=>days(t.due)<=0),need=hot.length+trh.length;
+ const cnt=f=>{const m={};db.servers.forEach(x=>{const k=f(x)||'Other';m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+ const cm=iso(today).slice(0,7),mh=db.monthly.find(r=>r.m===cm);
+ $('#view').innerHTML=ph+`<div class="hero"><div><div class="hl">${need?`🚨 ${need} item${need>1?'s':''} need attention`:'✅ All clear today'}</div><div class="hs">${need?'Renew expired items first, then check your reminders.':'No expired items and no overdue tasks. Here is everything at a glance.'}</div></div>
+ <div class="hb">${hot.length?'<button class="btn" data-a="stat" data-v="exp">🚨 View expired</button>':''}${trh.length?'<button class="btn" data-a="go" data-v="tasks">⏰ Overdue tasks</button>':''}<button class="btn" data-a="mail">✉️ Draft mail to IT</button><button class="btn" data-a="ics">📅 Calendar reminders</button><button class="btn" data-a="hist">🕘 Firewall history</button><button class="btn" data-a="pdf" data-k="dash">📕 PDF</button></div></div>
+ <div class="stats"><div class="stat" data-a="go" data-v="servers"><i>🖥️</i><div><b>${db.servers.length}</b><span>Servers</span></div></div>
+ <div class="stat" style="--c:var(--bl)" data-a="go" data-v="conns"><i>🔥</i><div><b>${db.conns.length}</b><span>Active firewall access</span></div></div>
+ <div class="stat" style="--c:var(--rd)" data-a="stat" data-v="exp"><i>🚨</i><div><b>${hot.length}</b><span>Expired / today</span></div></div>
+ <div class="stat" style="--c:var(--am)" data-a="stat" data-v="due"><i>⏳</i><div><b>${due.length}</b><span>Due in ${db.set.lead} days</span></div></div>
+ <div class="stat" style="--c:var(--gn)" data-a="go" data-v="tasks"><i>⏰</i><div><b>${tr.length}</b><span>Task reminders</span></div></div></div>
+ <div class="chips"><span class="mu">Quick add:</span>${[['servers','🖥️','Server'],['conns','🔥','Firewall access'],['ssl','🔐','Certificate'],['tasks','✅','Task'],['quick','⚡','Quick note'],['contacts','👥','Contact']].map(([k,i,l])=>`<button class="btn s" data-a="add" data-k="${k}">${i} ${l}</button>`).join('')}${!db.servers.length&&!db.conns.length?'<button class="btn s" data-a="demo">✨ Load sample data</button>':''}</div>
+ <div class="dg"><div class="card"><h3>⏳ Expiry timeline <span class="pill b">${ex.length}</span></h3><div class="scr">${ex.length?tline(ex):'<div class="empty" style="padding:14px">No expiry dates yet. Add firewall access or SSL certificates.</div>'}</div><small>The bar fills as the date gets closer. Full means expired.</small></div>
+ <div class="card"><h3>⏰ Work reminders <span class="pill b">${tr.length}</span></h3>${tr.length?tr.map(t=>`<div class="rli"><span class="pill ${PR[t.priority]||''}">${esc(t.priority||'')}</span><div style="flex:1;min-width:0"><b>${esc(t.title)}</b>${t.notes?`<small>${esc(t.notes)}</small>`:''}</div>${badge(t.due,'Overdue')}</div>`).join(''):'<div class="empty" style="padding:14px">🎉 Nothing due. Switch a task’s reminder on to see it here.</div>'}<small>Tasks with the reminder on that are due within 3 days.</small></div></div>
+ <div class="dg"><div class="card"><h3>🖥️ Servers by environment</h3>${donut(cnt(x=>x.env))}</div><div class="card"><h3>🧩 Software mix</h3>${bars(cnt(x=>x.type))}</div>
+ <div class="card"><h3>🗓️ ${mlab(cm)} highlights</h3>${mh?`<ul class="pts">${mpts(mh).map((p,n)=>`<li><i>${n+1}</i><span>${esc(p)}</span></li>`).join('')}</ul>`:`<div class="empty" style="padding:14px">No points for this month yet.<br><br><button class="btn s p" data-a="add" data-k="monthly">➕ Add this month’s points</button></div>`}</div></div>`}
+/* ---------- sections ---------- */
+function servH(){
+ const L=db.servers.map((r,i)=>({r,i})).filter(x=>match(x.r)),keys=[...ENV,'Other'];L.forEach(x=>{const e=x.r.env||'Other';if(!keys.includes(e))keys.push(e)});
+ if(!L.length)return'<div class="empty">No servers found. Click “Add server”.</div>';
+ return keys.map(e=>{const g=L.filter(x=>(x.r.env||'Other')===e);if(!g.length)return'';
+  return grp(EI[e]||'📁',e,g.length+' server'+(g.length>1?'s':''))+tbl(['#','Server','Data center','Private IP','OS','Machine','Software & apps','Storage','System DBA',''],g.map(({r,i},j)=>`<tr><td class="mu">${j+1}</td><td><b>${esc(r.name)}</b></td>
+  <td>${r.dc?`<span class="pill v">🏢 ${esc(r.dc)}</span>`:'–'}</td><td><span class="pill b ip" data-a="cp" data-v="${esc(r.ip)}" title="Click to copy">🌐 ${esc(r.ip)}</span></td>
+  <td>${r.os?(/win/i.test(r.os)?'🪟 ':'🐧 ')+esc(r.os):'–'}</td><td>${r.machine==='Physical'?'<span class="pill a">🧱 Physical</span>':'<span class="pill b">🖥️ VM</span>'}</td>
+  <td><div class="sw"><i>${swico(r.type)}</i><div><b>${esc(r.type||'–')}</b><small>${parseApps(r.apps).map(a=>`<span class="tag">${esc(a.n)}${a.p?` <b>:${esc(a.p)}</b>`:''}</span>`).join('')}</small></div></div></td>
+  <td>${r.storage?`<span class="pill g">💾 ${esc(r.storage)}</span>`:'–'}</td><td>${r.dba?`👤 ${esc(r.dba)}<small>📞 ${esc(r.dbaph)}</small>`:'–'}</td><td>${act('servers',i)}</td></tr>`).join(''))}).join('')}
+function appH(){
+ const m={};db.servers.forEach(s=>parseApps(s.apps).forEach(a=>{const k=a.n.toLowerCase();(m[k]=m[k]||{n:a.n,s:[]}).s.push({s,p:a.p})}));
+ const ks=Object.keys(m).sort().filter(k=>!q||k.includes(q)||m[k].s.some(x=>x.p.includes(q)||JSON.stringify(x.s).toLowerCase().includes(q)));
+ return ks.length?`<div class="cards">${ks.map(k=>`<div class="acard"><h4>${swico(k)} ${esc(m[k].n)}</h4>${m[k].s.map(({s,p})=>`<div style="margin:7px 0"><span class="pill b ip" data-a="cp" data-v="${esc(s.ip)}">🌐 ${esc(s.ip)}</span> ${p?`<span class="pill a mono">🔌 ${esc(p)}</span>`:''} <b>${esc(s.name)}</b><small>${esc(s.type||'')} · ${esc(s.env||'')} · ${esc(s.dc||'')}</small></div>`).join('')}</div>`).join('')}</div>`:'<div class="empty">No apps found. Add them with ports under Servers → “Installed apps and their ports”.</div>'}
+function connH(){
+ const L=db.conns.map((r,i)=>({r,i})).filter(x=>match(x.r)).sort((a,b)=>(a.r.expiry||'9').localeCompare(b.r.expiry||'9'));
+ return tbl(['Service','Source ➜ Destination','Port','Granted','Status','Ticket',''],L.map(({r,i})=>`<tr><td>${sico(r)} <b>${esc(r.service)}</b></td><td>${route(r)}</td>
+ <td><span class="pill a mono">🔌 ${esc(r.port)}</span></td><td>${esc(r.start)||'–'}</td><td>${badge(r.expiry)}${r.expiry?`<small>${r.expiry}</small>`:''}</td><td>${r.ticket?`<span class="pill">🎫 ${esc(r.ticket)}</span>`:'–'}</td><td>${act('conns',i)}</td></tr>`).join(''),
+ 'No active firewall access. Expired rules move to 🕘 History a week after expiry.')}
+function sslH(){
+ const L=db.ssl.map((r,i)=>({r,i})).filter(x=>match(x.r)).sort((a,b)=>a.r.expiry.localeCompare(b.r.expiry));
+ return tbl(['Domain','Server','Issuer','Status',''],L.map(({r,i})=>`<tr><td>🔐 <b>${esc(r.domain)}</b></td><td>${r.server?`<span class="pill b">${esc(r.server)}</span>`:'–'}</td><td>${esc(r.issuer)||'–'}</td><td>${badge(r.expiry)}<small>${r.expiry}</small></td><td>${act('ssl',i)}</td></tr>`).join(''),'No certificates yet.')}
+const cline=(v,t,alt)=>`<div class="ln"><span class="pill ${t==='m'?'b':'g'}" data-a="cp" data-v="${esc(v)}" title="Click to copy">${t==='m'?'✉️':'📞'} ${esc(v)}</span>${alt?'<span class="pill">alt</span>':''}<a class="btn s" href="${t==='m'?'mailto:':'tel:'}${esc(v)}">${t==='m'?'Mail':'Call'}</a></div>`;
+function contH(){
+ const L=db.contacts.map((r,i)=>({r,i})).filter(x=>match(x.r));if(!L.length)return'<div class="empty">No contacts yet. Click “Add contact”.</div>';
+ return CG.map(g=>{const a=L.filter(x=>(x.r.group||'Vendor / Other')===g);if(!a.length)return'';
+  return grp(CI[g],g,a.length)+`<div class="cards">${a.sort((x,y)=>x.r.name.localeCompare(y.r.name)).map(({r,i})=>`<div class="pc"><div class="top2">${cav(r.name)}<div><b>${esc(r.name)}</b><small>${esc(r.role||'')}${r.dept?' · '+esc(r.dept):''}</small></div></div>
+  ${r.email?cline(r.email,'m',0):''}${(r.emails||[]).map(x=>cline(x,'m',1)).join('')}${r.phone?cline(r.phone,'p',0):''}${(r.phones||[]).map(x=>cline(x,'p',1)).join('')}
+  ${r.notes?`<small>📝 ${esc(r.notes)}</small>`:''}<div class="acts">${act('contacts',i)}</div></div>`).join('')}</div>`}).join('')}
+function taskH(){
+ const L=db.tasks.map((r,i)=>({r,i})).filter(x=>match(x.r)).sort((a,b)=>((a.r.status==='Done')-(b.r.status==='Done'))||(a.r.due||'9').localeCompare(b.r.due||'9'));
+ return tbl(['Title & description','Due','Priority','Status','Reminder',''],L.map(({r,i})=>`<tr><td class="w ${r.status==='Done'?'done':''}"><b>${esc(r.title)}</b>${r.notes?`<small style="white-space:pre-wrap">${esc(r.notes)}</small>`:''}</td>
+ <td>${r.due?(r.status==='Done'?esc(r.due):badge(r.due,'Overdue')+`<small>${r.due}</small>`):'–'}</td><td><span class="pill ${PR[r.priority]||''}">${esc(r.priority)}</span></td><td><span class="pill ${ST[r.status]||''}">${esc(r.status)}</span></td>
+ <td><span class="tg ${r.remind==='Off'?'':'on'}" data-a="tog" data-i="${i}" title="Reminder on / off"></span></td><td>${act('tasks',i,`<button class="btn s" data-a="done" data-i="${i}">${r.status==='Done'?'↩ Reopen':'✔ Done'}</button> `)}</td></tr>`).join(''),'No tasks yet. Click “Add task”.')}
+const mlab=m=>new Date(m+'-01T00:00:00').toLocaleString('en',{month:'long',year:'numeric'});
+const mpts=r=>r.pts||[1,2,3,4,5].map(n=>r['p'+n]).filter(Boolean);
+function monH(){
+ const L=db.monthly.map((r,i)=>({r,i})).filter(x=>match(x.r)).sort((a,b)=>b.r.m.localeCompare(a.r.m));if(!L.length)return'<div class="empty">No months yet. Add five key points for the month.</div>';
+ return`<div class="cards">${L.map(({r,i})=>`<div class="pc"><div class="top2"><span style="font-size:22px">🗓️</span><b style="font-size:16px">${mlab(r.m)}</b></div><ul class="pts">${mpts(r).map((p,n)=>`<li><i>${n+1}</i><span style="flex:1">${esc(p)}</span><span class="mv2"><button class="btn s" data-a="mmv" data-i="${i}" data-n="${n}" data-d="-1" title="Move up">▲</button><button class="btn s" data-a="mmv" data-i="${i}" data-n="${n}" data-d="1" title="Move down">▼</button></span></li>`).join('')}</ul>
+ <div class="acts">${act('monthly',i,`<button class="btn s" data-a="mcopy" data-i="${i}">📋 Copy</button> `)}</div></div>`).join('')}</div>`}
+function testH(){
+ const L=db.tests.map((r,i)=>({r,i})).filter(x=>match(x.r)),apps=[...new Set(L.map(x=>x.r.app))].sort();if(!L.length)return'<div class="empty">No test accounts yet. Use dummy or test credentials only.</div>';
+ const RO=['Admin','Manager','Officer','Clerk','User','Viewer'],rk=r=>(RO.indexOf(r)+1||99);
+ return apps.map(a=>{const g=L.filter(x=>x.r.app===a).sort((x,y)=>rk(x.r.role)-rk(y.r.role));
+  return grp('🧪',a,g.length+' account'+(g.length>1?'s':''))+tbl(['Role','Username','Password','Env','URL','Notes',''],g.map(({r,i})=>`<tr><td><span class="pill v">🎭 ${esc(r.role)}</span></td>
+  <td><span class="pill b mono" data-a="cp" data-v="${esc(r.username)}" title="Click to copy">👤 ${esc(r.username)}</span></td><td>${r.pw?`<span class="pill mono" data-a="eye" data-v="${esc(r.pw)}" data-s="0" title="Click to show / hide">🔑 ••••••</span> <button class="btn s" data-a="cp" data-v="${esc(r.pw)}">Copy</button>`:'–'}</td>
+  <td><span class="pill ${r.env==='Local'?'g':'a'}">${esc(r.env||'Local')}</span></td><td>${esc(r.url)||'–'}</td><td class="w" style="white-space:pre-wrap;min-width:160px">${r.notes?'📝 '+esc(r.notes):'–'}</td><td>${act('tests',i)}</td></tr>`).join(''))}).join('')}
+function quickH(){
+ const L=db.quick.map((r,i)=>({r,i})).filter(x=>match(x.r)).sort((a,b)=>(b.r.added||'').localeCompare(a.r.added||''));
+ return tbl(['Title','Content','Notes','Added',''],L.map(({r,i})=>`<tr><td class="w"><b>${esc(r.title)}</b></td><td class="w" style="min-width:260px;white-space:pre-wrap">${esc(r.content)||'–'}</td><td class="w" style="min-width:180px;white-space:pre-wrap">${r.notes?'📝 '+esc(r.notes):'–'}</td><td>${esc(r.added)||'–'}</td><td>${act('quick',i,`<button class="btn s" data-a="cp" data-v="${esc(r.content)}">📋 Copy</button> `)}</td></tr>`).join(''),'No quick notes yet. Click “Add quick note”.')}
+function noteH(){
+ const L=db.notes.map((r,i)=>({r,i})).filter(x=>match(x.r));if(!L.length)return'<div class="empty">No notes yet. Save command syntax and reference snippets here.</div>';
+ const cats=[...NC];L.forEach(x=>{const c=x.r.cat||'Other';if(!cats.includes(c))cats.push(c)});
+ return cats.map(c=>{const a=L.filter(x=>(x.r.cat||'Other')===c);if(!a.length)return'';
+  return grp(NI[c]||'📌',c,a.length)+`<div class="cards">${a.map(({r,i})=>`<div class="pc"><b>${esc(r.title)}</b><pre>${esc(r.content)}</pre><div class="acts">${act('notes',i,`<button class="btn s" data-a="cp" data-v="${esc(r.content)}">📋 Copy</button> `)}</div></div>`).join('')}</div>`}).join('')}
+/* ---------- important files ---------- */
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('infra_files',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('f'))d.createObjectStore('f',{keyPath:'id'});if(!d.objectStoreNames.contains('h'))d.createObjectStore('h')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idbs=(st,mode,fn)=>idb().then(d=>new Promise((res,rej)=>{const t=d.transaction(st,mode),rq=fn(t.objectStore(st));t.oncomplete=()=>res(rq.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
+const idbx=(mode,fn)=>idbs('f',mode,fn);
+function hput(h){return idbs('h','readwrite',s=>s.put(h,'dir'))}
+function hget(){return idbs('h','readonly',s=>s.get('dir'))}
+function hdel(){return idbs('h','readwrite',s=>s.delete('dir'))}
+const iput=o=>idbx('readwrite',s=>s.put(o)),iraw=id=>idbx('readonly',s=>s.get(id)),idel=id=>idbx('readwrite',s=>s.delete(id));
+const fput=o=>FH?ffput(o):iput(o),fraw=id=>FH?ffraw(id):iraw(id),fdel=id=>FH?ffdel(id):idel(id);
+async function fkey(){if(!db.fk){db.fk=b64(crypto.getRandomValues(new Uint8Array(32)));save()}return crypto.subtle.importKey('raw',ub(db.fk),'AES-GCM',false,['encrypt','decrypt'])}
+async function fget(m){const r=await fraw(m.id);if(!r)return null;return new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:r.iv},await fkey(),r.data)],{type:m.type||''})}
+const ficon=n=>{const e=(n.split('.').pop()||'').toLowerCase();return/^(png|jpe?g|gif|webp|svg|bmp)$/.test(e)?'🖼️':e==='pdf'?'📕':/^docx?$/.test(e)?'📘':/^(xlsx?|csv)$/.test(e)?'📗':/^pptx?$/.test(e)?'📙':/^(zip|tar|gz|tgz|7z|rar)$/.test(e)?'🗜️':/^(crt|pem|key|cer|pfx|p12|jks)$/.test(e)?'🔐':/^(conf|cfg|ini|ya?ml|json|xml|env|properties)$/.test(e)?'⚙️':/^(sh|py|sql|js)$/.test(e)?'💻':/^(txt|log|md)$/.test(e)?'📝':'📄'};
+const fsize=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':b>=1024?Math.round(b/1024)+' KB':b+' B';
+function fileH(){
+ const L=db.files.map((r,i)=>({r,i})).filter(x=>match(x.r)),cats=[...FC];L.forEach(x=>{if(!cats.includes(x.r.cat))cats.push(x.r.cat||'Other')});
+ const top=`<div class="drop" id="drop">📥 Drag & drop files here, or click to choose files</div><small style="margin-bottom:10px">🔒 Files are encrypted and kept ${FH?'in your data folder (files subfolder)':'inside this browser only'} (max 50 MB each). <span id="fst"></span> Backups contain the file list, not the files, so keep your originals too.</small>`;
+ if(!L.length)return top+`<div class="empty">${db.files.length?'No files match your search.':'No files yet. Upload certificates, network diagrams, configs or documents.'}</div>`;
+ return top+cats.map(c=>{const g=L.filter(x=>(x.r.cat||'Other')===c).sort((a,b)=>(b.r.added||'').localeCompare(a.r.added||''));if(!g.length)return'';
+  return grp(FI[c]||'📎',c,g.length)+`<div class="cards">${g.map(({r,i})=>`<div class="pc"><div class="top2"><span class="fic">${ficon(r.name)}</span><div style="min-width:0"><b style="word-break:break-all">${esc(r.name)}</b><small>${fsize(r.size)} · added ${esc(r.added)}</small></div></div>${r.notes?`<small style="white-space:pre-wrap">📝 ${esc(r.notes)}</small>`:''}<div class="acts">${act('files',i,`<button class="btn s" data-a="fopen" data-i="${i}">👁 Open</button> <button class="btn s" data-a="fdl" data-i="${i}">⬇️</button> `)}</div></div>`).join('')}</div>`}).join('')}
+function bindDrop(){const z=$('#drop');if(!z)return;z.onclick=()=>$('#fup').click();z.ondragover=e=>{e.preventDefault();z.classList.add('on')};z.ondragleave=()=>z.classList.remove('on');z.ondrop=e=>{e.preventDefault();z.classList.remove('on');fdialog(e.dataTransfer.files)};
+ if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{const x=$('#fst');if(x)x.textContent='Browser storage used: '+fsize(e.usage||0)+(e.quota?' of about '+fsize(e.quota)+'.':'.')}).catch(()=>{})}
+function fdialog(list){list=[...list];const ok=list.filter(f=>f.size<=50*1048576),big=list.filter(f=>f.size>50*1048576);
+ if(big.length)alert('Skipped (over 50 MB): '+big.map(f=>f.name).join(', '));if(!ok.length)return;
+ $('#frm').innerHTML=`<div class="fh">📁 Add ${ok.length} file${ok.length>1?'s':''}</div><div class="wrap" style="padding:8px 12px;max-height:160px;overflow:auto">${ok.map(f=>`<div>${ficon(f.name)} ${esc(f.name)} <span class="mu">· ${fsize(f.size)}</span></div>`).join('')}</div>
+ <label>Category</label><select id="fc">${FC.map(c=>`<option>${c}</option>`).join('')}</select><label>Description (optional, applies to all, editable later)</label><textarea id="fn" rows="2" spellcheck="true"></textarea>
+ <div class="bar end"><button type="button" class="btn" id="cx">Cancel</button><button class="btn p">💾 Save files</button></div>`;
+ $('#dlg').showModal();$('#cx').onclick=()=>$('#dlg').close();
+ $('#frm').onsubmit=async e=>{e.preventDefault();const cat=$('#fc').value,nt=$('#fn').value.trim();$('#dlg').close();toast('Saving…');
+  try{const k=await fkey();for(const f of ok){const iv=crypto.getRandomValues(new Uint8Array(12)),data=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,await f.arrayBuffer()),id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    await fput({id,iv,data});db.files.push({id,name:f.name,cat,notes:nt,size:f.size,type:f.type||'',added:iso(new Date())})}
+   toast('Saved ✓');if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
+  catch(x){alert('Could not save the file: '+x.message)}save();render()}}
+const TXT=/^(txt|log|md|csv|json|xml|ya?ml|conf|cfg|ini|sh|py|sql|js|env|properties|crt|pem|cer)$/;
+async function fopen(i){const m=db.files[i],b=await fget(m).catch(()=>null);if(!b)return toast('File data not found in this browser');
+ const u=URL.createObjectURL(b),e=(m.name.split('.').pop()||'').toLowerCase();let h;
+ if(/^image\//.test(m.type)||/^(png|jpe?g|gif|webp|svg|bmp)$/.test(e))h=`<img src="${u}" style="max-width:100%;border-radius:10px" alt="">`;
+ else if(m.type==='application/pdf'||e==='pdf')h=`<iframe src="${u}" style="width:100%;height:70vh;border:0;border-radius:10px"></iframe>`;
+ else if(TXT.test(e)||/^text\//.test(m.type))h=`<pre style="max-height:70vh">${esc((await b.text()).slice(0,200000))}</pre>`;
+ else h='<div class="empty">No preview for this file type. Use Download.</div>';
+ modal(ficon(m.name)+' '+esc(m.name),h+`<div class="bar end"><a class="btn p" href="${u}" download="${esc(m.name)}">⬇️ Download</a></div>`,1);
+ $('#mdl').addEventListener('close',()=>URL.revokeObjectURL(u),{once:true})}
+async function fdl(i){const m=db.files[i],b=await fget(m).catch(()=>null);if(!b)return toast('File data not found in this browser');const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=m.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+document.addEventListener('input',e=>{if(e.target.id==='bgd'){db.bg.dim=+e.target.value;$('#bgdv').textContent=e.target.value+'%';applyBg()}});
+document.addEventListener('change',e=>{if(e.target.id==='bgd')save();if(e.target.dataset&&e.target.dataset.cs){const n=$('#ncat');n.hidden=e.target.value!=='__new';if(!n.hidden)n.focus()}});
+$('#bgf').onchange=e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;const im=new Image();im.onload=()=>{const sc=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);db.bg.img=c.toDataURL('image/jpeg',.8);db.bg.k='custom';save();applyBg();themes()};im.onerror=()=>alert('Could not read that image');im.src=URL.createObjectURL(fl)};
+$('#fup').onchange=e=>{fdialog(e.target.files);e.target.value=''};
+let dragRow=null;
+document.addEventListener('dragstart',e=>{const h=e.target.closest&&e.target.closest('.pn[draggable]');if(!h)return;dragRow=h.closest('.prow');dragRow.classList.add('dragging');if(e.dataTransfer){e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain','point')}catch(x){}}});
+document.addEventListener('dragover',e=>{if(!dragRow)return;const t=e.target.closest&&e.target.closest('#prs .prow');if(t&&t!==dragRow){const r=t.getBoundingClientRect();t.parentNode.insertBefore(dragRow,e.clientY<r.top+r.height/2?t:t.nextSibling);renum()}});
+document.addEventListener('dragend',()=>{if(dragRow){dragRow.classList.remove('dragging');dragRow=null;renum()}});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&$('#q')){e.preventDefault();$('#q').focus()}});
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
+/* ---------- modals ---------- */
+function modal(title,html,wide){const m=$('#mdl');m.className=wide?'wide':'';$('#mb').innerHTML=`<div class="bar" style="justify-content:space-between"><div class="fh" style="margin:0">${title}</div><button class="btn s" data-a="close">✕ Close</button></div>${html}`;if(!m.open)m.showModal()}
+function statModal(v){const ex=expiries().filter(e=>v==='exp'?days(e.date)<=0:days(e.date)<=db.set.lead);
+ modal(v==='exp'?'🚨 Expired / expiring today':`⏳ Due in ${db.set.lead} days`,tbl(['Type','Item','Date','Status'],ex.map(e=>`<tr><td>${kindPill(e.kind)}</td><td class="w">${e.html}</td><td>${e.date}</td><td>${badge(e.date)}</td></tr>`).join(''),'🎉 Nothing here.')+(ex.length?`<div class="bar end"><button class="btn p" data-a="mail2" data-v="${v}">✉️ Draft mail to IT</button></div>`:''))}
+function hist(){
+ modal('🕘 Firewall access history',`<div class="bar"><input id="hq" placeholder="🔍 Search IP, service, ticket, date..."><button class="btn" data-a="pdf" data-k="hist">📕 PDF</button></div><div id="hr"></div>`,1);
+ const pt=()=>{const f=$('#hq').value.toLowerCase(),L=db.hist.map((r,i)=>({r,i})).filter(x=>!f||JSON.stringify(x.r).toLowerCase().includes(f)).sort((a,b)=>(b.r.expiry||'').localeCompare(a.r.expiry||''));
+  $('#hr').innerHTML=tbl(['Service','Source ➜ Destination','Port','Granted','Expired','Moved','Ticket',''],L.map(({r,i})=>`<tr><td>${sico(r)} <b>${esc(r.service)}</b></td><td>${route(r)}</td><td><span class="pill a mono">${esc(r.port)}</span></td><td>${esc(r.start)||'–'}</td><td>${esc(r.expiry)||'–'}</td>
+  <td><span class="pill ${r.reason==='Removed'?'r':r.reason==='Extended'?'v':''}">${esc(r.reason)}</span><small>${esc(r.archivedOn)}</small></td><td>${esc(r.ticket)||'–'}</td>
+  <td><button class="btn s" data-a="reuse" data-i="${i}">🔁 Reuse</button> <button class="btn s d" data-a="hdel" data-i="${i}">🗑️</button></td></tr>`).join(''),'No history yet.')};
+ $('#hq').oninput=pt;pt()}
+const svg=t=>`url('data:image/svg+xml,${encodeURIComponent(t)}')`;
+const BGP={
+ aurora:{n:'Aurora',css:'radial-gradient(60% 50% at 15% 10%,#7c3aed99,transparent),radial-gradient(55% 45% at 85% 5%,#06b6d499,transparent),radial-gradient(60% 50% at 60% 100%,#22c55e77,transparent)'},
+ sunset:{n:'Sunset',css:'linear-gradient(165deg,#fde68a99 0%,#fb923c99 35%,#e11d4899 65%,#6d28d9aa 100%)'},
+ ocean:{n:'Ocean waves',css:svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="#fff" fill-opacity=".35" d="M0,224L60,213C120,203,240,181,360,181C480,181,600,203,720,213C840,224,960,224,1080,208C1200,192,1320,160,1380,144L1440,128V320H0Z"/><path fill="#fff" fill-opacity=".25" d="M0,288L80,272C160,256,320,224,480,234C640,245,800,299,960,293C1120,288,1280,224,1360,192L1440,160V320H0Z"/></svg>')+' bottom/100% auto no-repeat,linear-gradient(180deg,#bae6fd99,#38bdf899 55%,#1d4ed8aa)'},
+ mountains:{n:'Mountains',css:svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 400"><path fill="#0f172a" fill-opacity=".35" d="M0 400V250L180 120L330 240L520 90L720 260L900 140L1100 270L1280 130L1440 230V400Z"/><path fill="#1e293b" fill-opacity=".45" d="M0 400V320L200 210L380 310L600 200L800 320L1000 230L1200 330L1440 250V400Z"/></svg>')+' bottom/100% auto no-repeat,linear-gradient(180deg,#fdba7499,#f472b688 45%,#6366f188)'},
+ forest:{n:'Forest',css:'linear-gradient(170deg,#bbf7d099,#4ade8088 45%,#14532dbb)'},
+ dusk:{n:'Dusk',css:'linear-gradient(135deg,#4f46e5aa,#a855f799 50%,#ec489988)'},
+ bokeh:{n:'Bokeh',css:'radial-gradient(circle at 15% 20%,#ffffff55 0 60px,transparent 62px),radial-gradient(circle at 75% 15%,#f472b655 0 90px,transparent 92px),radial-gradient(circle at 60% 70%,#60a5fa55 0 120px,transparent 122px),radial-gradient(circle at 25% 80%,#a78bfa55 0 80px,transparent 82px),linear-gradient(135deg,#6366f155,#ec489955)'},
+ dots:{n:'Soft dots',css:'radial-gradient(#94a3b8aa 1.2px,transparent 1.6px) 0 0/22px 22px'}};
+function applyBg(){const b=db.bg,bs=document.body.style,layer=b.k==='custom'&&b.img?`url("${b.img}") center/cover no-repeat`:BGP[b.k]?BGP[b.k].css:'';
+ if(!layer){bs.background='';bs.backgroundAttachment='';document.body.classList.remove('hasbg');return}
+ const v=`color-mix(in srgb,var(--bg) ${b.dim}%,transparent)`;bs.background=`linear-gradient(${v},${v}),${layer},var(--bg)`;bs.backgroundAttachment='fixed';document.body.classList.add('hasbg')}
+function themes(){const b=db.bg;
+ modal('🎨 Theme & background',`<div class="sec" style="margin-top:0">Color theme</div><div class="sws">${Object.entries(TH).map(([k,t])=>`<button class="swb ${PF.theme===k?'on':''}" data-a="th" data-v="${k}"><div style="background:linear-gradient(135deg,${t.bg} 0 45%,${t.ac} 45% 72%,${t.ac2} 72%)"></div><span>${t.n}</span></button>`).join('')}</div>
+ <div class="sec">Background image</div><div class="sws"><button class="swb ${b.k==='none'?'on':''}" data-a="bgp" data-v="none"><div style="background:var(--bg);display:grid;place-items:center;color:var(--mu)">Plain</div><span>None (theme color)</span></button>
+ ${Object.entries(BGP).map(([k,t])=>`<button class="swb ${b.k===k?'on':''}" data-a="bgp" data-v="${k}"><div style="background:${t.css},var(--bg)"></div><span>${t.n}</span></button>`).join('')}
+ <button class="swb ${b.k==='custom'?'on':''}" data-a="${b.img?'bgp':'bgup'}" data-v="custom"><div style="background:${b.img?`url('${b.img}') center/cover`:'var(--bg)'};display:grid;place-items:center">${b.img?'':'📷'}</div><span>${b.img?'My image':'Upload image'}</span></button></div>
+ <div class="bar" style="margin:14px 0 0"><button class="btn s" data-a="bgup">📷 ${b.img?'Replace':'Upload'} my image</button>${b.img?'<button class="btn s d" data-a="bgdel">🗑️ Remove my image</button>':''}<label style="margin:0 0 0 auto;display:flex;gap:8px;align-items:center">Dim image <input type="range" id="bgd" min="0" max="80" value="${b.dim}" style="width:130px"> <span id="bgdv">${b.dim}%</span></label></div>`)}
+/* ---------- forms ---------- */
+const appRow=(n='',p='')=>`<div class="arow"><input class="an" placeholder="App name (e.g. webapp)" value="${esc(n)}"><input class="ap" placeholder="Port (8080)" value="${esc(p)}"><button type="button" class="btn s d" data-a="arm">✕</button></div>`;
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const mpHtml=v=>{const[y,m]=v.split('-');return`<input type="hidden" name="m" value="${v}"><div class="mp"><div class="mph"><button type="button" class="btn s" data-a="my" data-v="-1">‹ Prev</button><b id="myr">${y}</b><button type="button" class="btn s" data-a="my" data-v="1">Next ›</button></div><div class="mpg">${MN.map((n,i)=>`<button type="button" class="mb ${p2(i+1)===m?'on':''}" data-a="mpick" data-v="${p2(i+1)}">${n}</button>`).join('')}</div><div class="mu" style="text-align:center;margin-top:8px">Selected: <b id="msel">${mlab(v)}</b></div></div>`};
+const pRow=(n,v='')=>`<div class="prow"><span class="pn" draggable="true" title="Drag to reorder">${n}</span><div style="flex:1"><textarea rows="2" spellcheck="true" placeholder="Key point">${esc(v)}</textarea><div class="pb"><button type="button" class="btn s" data-a="pup" title="Move up">▲</button><button type="button" class="btn s" data-a="pdn" title="Move down">▼</button><button type="button" class="btn s" data-a="pol">✨ Polish</button><button type="button" class="btn s" data-a="undo">↩ Undo</button><button type="button" class="btn s" data-a="ai">🤖 Improve with Claude</button><button type="button" class="btn s d" data-a="prm">✕ Remove</button></div></div></div>`;
+const mvRow=(t,v='')=>`<div class="arow2"><input type="${t}" value="${esc(v)}" placeholder="${t==='email'?'name@example.com':'Mobile number'}"><button type="button" class="btn s d" data-a="mrm">✕</button></div>`;
+const renum=()=>document.querySelectorAll('#prs .pn').forEach((e,i)=>e.textContent=i+1);
+const polB=k=>`<div class="pb"><button type="button" class="btn s" data-a="pol" data-f="${k}">✨ Polish</button><button type="button" class="btn s" data-a="undo" data-f="${k}">↩ Undo</button><button type="button" class="btn s" data-a="ai" data-f="${k}">🤖 Improve with Claude</button></div>`;
+function fld(f,r){let v=r[f.k]??(f.def===1?iso(today):f.def===2?iso(today).slice(0,7):(f.dv||'')),h;
+ if(f.s)h=`<select name="${f.k}">${f.s.map(o=>`<option ${v===o?'selected':''}>${o}</option>`).join('')}</select>`;
+ else if(f.type==='apps'){const a=parseApps(v);h=`<div id="ae">${(a.length?a:[{n:'',p:''}]).map(x=>appRow(x.n,x.p)).join('')}</div><button type="button" class="btn s" data-a="aadd">➕ Add app</button>`}
+ else if(f.type==='catsel'){const cs=[...new Set([...NC,...db.notes.map(n=>n.cat).filter(Boolean)])],cur=v||'Linux';h=`<select name="cat" data-cs="1">${cs.map(o=>`<option ${cur===o?'selected':''}>${esc(o)}</option>`).join('')}<option value="__new">➕ New category…</option></select><input id="ncat" placeholder="Type your new category name" hidden style="margin-top:6px">`}
+ else if(f.type==='monthpick')h=mpHtml(v);
+ else if(f.type==='pts'){const a=[...mpts(r)];while(a.length<5)a.push('');h=`<div id="prs">${a.map((x,i)=>pRow(i+1,x)).join('')}</div><button type="button" class="btn s" data-a="padd">➕ Add another point</button>`}
+ else if(f.type==='multi')h=`<div class="mv" data-k="${f.k}">${(r[f.k]||[]).map(x=>mvRow(f.it,x)).join('')}</div><button type="button" class="btn s" data-a="madd" data-t="${f.it}">➕ Add ${f.add}</button>`;
+ else if(f.a)h=`<textarea name="${f.k}" rows="${f.rows||2}" placeholder="${f.ph||''}" spellcheck="true" class="${f.mono?'mono':''}">${esc(v)}</textarea>`+(f.nopol?'':polB(f.k));
+ else{const od=f.o===1?[...new Set(db.tests.map(t=>t.app))]:f.o;h=`<input name="${f.k}" type="${f.type||'text'}" value="${esc(v)}" placeholder="${f.ph||''}" spellcheck="true" ${f.req?'required':''} ${f.o?`list="o_${f.k}"`:f.dl?'list="dl"':''}>`+(od?`<datalist id="o_${f.k}">${od.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:'')+(f.pol?polB(f.k):'')}
+ return`<div class="${f.f||f.a?'f':''}"><label>${f.l}${f.req?' *':''}</label>${h}</div>`}
+function form(k,i,pre){
+ const D=T[k],r=i==null?(pre||{}):db[k][i],old={...r},nm=[...db.servers.map(s=>s.name),...db.servers.map(s=>s.ip)].filter(Boolean);
+ $('#frm').innerHTML=`<div class="fh">${i==null?'➕ Add':'✏️ Edit'} · ${D.t}</div><datalist id="dl">${nm.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><div class="grid">${D.f.map(f=>fld(f,r)).join('')}</div>`+
+ (k==='conns'?`<div class="bar" style="margin:10px 0 0"><span class="mu">Quick expiry:</span>${[[0,'Today only'],[1,'1 day'],[7,'7 days'],[30,'1 month'],[90,'3 months']].map(([n,l])=>`<button type="button" class="btn s" data-q="${n}">${l}</button>`).join('')}</div>`:'')+
+ (k==='tests'?'<small style="margin-top:8px">⚠️ Store only dummy / test credentials here, never real production passwords.</small>':'')+
+ `<div class="bar end"><button type="button" class="btn" id="cx">Cancel</button><button class="btn p" value="ok">💾 Save</button></div>`;
+ $('#dlg').showModal();$('#cx').onclick=()=>$('#dlg').close();
+ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const d=new Date(today);d.setDate(d.getDate()+ +b.dataset.q);$('#frm [name=expiry]').value=iso(d)});
+ $('#frm').onsubmit=()=>{const o={...r};new FormData($('#frm')).forEach((v,n)=>o[n]=v.trim());
+  const ae=$('#ae');if(ae)o.apps=[...ae.querySelectorAll('.arow')].map(w=>{const n=w.querySelector('.an').value.trim(),p=w.querySelector('.ap').value.trim();return n?(p?n+':'+p:n):''}).filter(Boolean).join(', ');
+  const ps=$('#prs');if(ps){o.pts=[...ps.querySelectorAll('textarea')].map(t=>t.value.trim()).filter(Boolean);for(let n=1;n<=5;n++)delete o['p'+n]}
+  document.querySelectorAll('#frm .mv').forEach(c=>o[c.dataset.k]=[...c.querySelectorAll('input')].map(x=>x.value.trim()).filter(Boolean));
+  if(o.cat==='__new')o.cat=($('#ncat').value.trim()||'Other');if(i==null&&k==='quick')o.added=iso(today);
+  if(i==null)db[k].push(o);else{if(k==='conns'&&old.expiry&&old.expiry!==o.expiry)db.hist.push({...old,archivedOn:iso(today),reason:'Extended'});db[k][i]=o}
+  save();render()}}
+/* ---------- grammar / wording helper (offline rules) ---------- */
+const FIX={teh:'the',recieve:'receive',recieved:'received',adress:'address',seperate:'separate',occured:'occurred',definately:'definitely',wich:'which',becuase:'because',informations:'information',pls:'please',plz:'please',thx:'thanks',u:'you',ur:'your',dont:"don't",cant:"can't",wont:"won't",doesnt:"doesn't",didnt:"didn't",isnt:"isn't",wasnt:"wasn't",couldnt:"couldn't",shouldnt:"shouldn't",wouldnt:"wouldn't",im:"I'm",ive:"I've",alot:'a lot',asap:'ASAP',sucessfully:'successfully',succesfully:'successfully',acess:'access',permision:'permission',requirment:'requirement',updation:'update',wokring:'working'};
+const PH=[[/\bdo the needful\b/gi,'take the necessary action'],[/\brevert back\b/gi,'reply'],[/\bdiscuss about\b/gi,'discuss'],[/\breturn back\b/gi,'return'],[/\brepeat again\b/gi,'repeat'],[/\bmore better\b/gi,'better'],[/\bmore faster\b/gi,'faster'],[/\bkindly request you to\b/gi,'please'],[/\bat the earliest\b/gi,'as soon as possible'],[/\bmy self\b/gi,'myself'],[/\bin order to\b/gi,'to'],[/\bdue to the reason that\b/gi,'because'],[/\bprepone\b/gi,'reschedule earlier'],[/\bcombinedly\b/gi,'together']];
+function polish(t,end){let s=t.replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n').trim();
+ s=s.replace(/\b[A-Za-z]+\b/g,w=>{const f=FIX[w.toLowerCase()];if(!f)return w;return(w[0]===w[0].toUpperCase()&&f[0]===f[0].toLowerCase()&&f!=='ASAP')?f[0].toUpperCase()+f.slice(1):f});
+ s=s.replace(/\bi\b(?!\.\w)/g,'I').replace(/\bi(?=['’](m|ve|ll|d)\b)/gi,'I');PH.forEach(([a,b])=>s=s.replace(a,b));
+ s=s.replace(/\s+([,;!?])/g,'$1').replace(/([,;!?])(?=[A-Za-z])/g,'$1 ').replace(/\b([A-Za-z]+)(\s+\1\b)+/gi,'$1');
+ s=s.replace(/(^|\n|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+ if(end)s=s.split('\n').map(l=>l.length>12&&/\s/.test(l)&&!/[.!?:)]$/.test(l)?l+'.':l).join('\n');return s}
+const prev={};
+/* ---------- exports ---------- */
+function csv(k){const f=T[k].f.filter(x=>x.k!=='pw'),c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';dl(k+'.csv',[f.map(x=>c(x.l)).join(','),...db[k].map(r=>f.map(x=>c(x.k==='pts'?mpts(r).join(' | '):Array.isArray(r[x.k])?r[x.k].join(' | '):r[x.k])).join(','))].join('\n'),'text/csv')}
+function dl(n,t,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()}
+/* ---------- PDF (browser print engine: choose "Save as PDF") ---------- */
+const stx=d=>{if(!d)return'';const n=days(d);return n<0?'Expired '+(-n)+'d ago':n===0?'Expires today':n+' days left'};
+const T2=(h,rows)=>`<table><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c).replace(/\n/g,'<br>')}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${h.length}">No records</td></tr>`}</tbody></table>`;
+function report(k){const fl=a=>a.filter(r=>k!==tab||!q||match(r)),title=k==='hist'?'Firewall Access History':k==='dash'?'Dashboard Summary':(PT[k]||[0,'Report'])[1];let body='',land=true;
+ if(k==='servers'){const L=fl(db.servers).slice().sort((a,b)=>((ENV.indexOf(a.env)+1)||99)-((ENV.indexOf(b.env)+1)||99)||String(a.name).localeCompare(b.name));
+  body=T2(['#','Server','Environment','Data center','Private IP','OS','Machine','Software','Apps & ports','Storage','System DBA'],L.map((r,i)=>[i+1,r.name,r.env,r.dc,r.ip,r.os,r.machine,r.type,parseApps(r.apps).map(a=>a.n+(a.p?':'+a.p:'')).join(', '),r.storage,(r.dba||'')+(r.dbaph?' ('+r.dbaph+')':'')]))}
+ else if(k==='apps'){const rows=[];db.servers.forEach(s=>parseApps(s.apps).forEach(a=>rows.push([a.n,a.p,s.name,s.ip,s.env,s.type])));rows.sort((x,y)=>x[0].localeCompare(y[0]));body=T2(['App','Port','Server','Private IP','Environment','Software type'],tab==='apps'&&q?rows.filter(r=>r.join(' ').toLowerCase().includes(q)):rows)}
+ else if(k==='conns')body=T2(['Service','Source','Destination','Port','Granted','Expires','Status','Ticket','Notes'],fl(db.conns).slice().sort((a,b)=>(a.expiry||'9').localeCompare(b.expiry||'9')).map(r=>[r.service,r.src,r.dst,r.port,r.start,r.expiry,stx(r.expiry),r.ticket,r.notes]));
+ else if(k==='hist')body=T2(['Service','Source','Destination','Port','Granted','Expired','Moved','Reason','Ticket'],db.hist.slice().sort((a,b)=>(b.expiry||'').localeCompare(a.expiry||'')).map(r=>[r.service,r.src,r.dst,r.port,r.start,r.expiry,r.archivedOn,r.reason,r.ticket]));
+ else if(k==='ssl')body=T2(['Domain','Server','Issuer','Expires','Status','Notes'],fl(db.ssl).slice().sort((a,b)=>a.expiry.localeCompare(b.expiry)).map(r=>[r.domain,r.server,r.issuer,r.expiry,stx(r.expiry),r.notes]));
+ else if(k==='contacts')body=T2(['Name','Group','Designation','Department','Emails','Mobile numbers','Handles / regular queries'],fl(db.contacts).slice().sort((a,b)=>a.name.localeCompare(b.name)).map(r=>[r.name,r.group,r.role,r.dept,[r.email,...(r.emails||[])].filter(Boolean).join('\n'),[r.phone,...(r.phones||[])].filter(Boolean).join('\n'),r.notes]));
+ else if(k==='tasks')body=T2(['Title','Description','Due','Priority','Status','Reminder'],fl(db.tasks).slice().sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')).map(r=>[r.title,r.notes,r.due,r.priority,r.status,r.remind||'On']));
+ else if(k==='monthly'){land=false;body=fl(db.monthly).slice().sort((a,b)=>b.m.localeCompare(a.m)).map(r=>`<div class="m"><h2>${esc(mlab(r.m))}</h2><ol>${mpts(r).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`).join('')||'<p>No records</p>'}
+ else if(k==='quick'){land=false;body=T2(['Title','Content','Notes','Added'],fl(db.quick).slice().sort((a,b)=>(b.added||'').localeCompare(a.added||'')).map(r=>[r.title,r.content,r.notes,r.added]))}
+ else if(k==='tests')body=T2(['Application','Role','Username','Environment','URL','Notes'],fl(db.tests).slice().sort((a,b)=>a.app.localeCompare(b.app)).map(r=>[r.app,r.role,r.username,r.env,r.url,r.notes]))+'<p style="margin-top:8px">Passwords are not included in this PDF.</p>';
+ else if(k==='notes'){land=false;const L=fl(db.notes),cats=[...NC];L.forEach(x=>{const c=x.cat||'Other';if(!cats.includes(c))cats.push(c)});
+  body=cats.map(c=>{const a=L.filter(x=>(x.cat||'Other')===c);return a.length?`<h2>${esc(c)}</h2><table><thead><tr><th style="width:26%">Title</th><th>Content</th></tr></thead><tbody>${a.map(r=>`<tr><td>${esc(r.title)}</td><td class="pre">${esc(r.content)}</td></tr>`).join('')}</tbody></table>`:''}).join('')||'<p>No records</p>'}
+ else if(k==='files')body=T2(['File name','Category','Size','Added','Description'],fl(db.files).map(r=>[r.name,r.cat,fsize(r.size||0),r.added,r.notes]))+'<p style="margin-top:8px">This list shows file details only, not the files themselves.</p>';
+ else if(k==='dash'){land=false;const ex=expiries(),tr=rem();body='<h2>Overview</h2>'+T2(['Servers','Active firewall access','SSL certificates','Open tasks','Contacts'],[[db.servers.length,db.conns.length,db.ssl.length,db.tasks.filter(t=>t.status!=='Done').length,db.contacts.length]])+'<h2>Expiry watch (firewall and SSL)</h2>'+T2(['Type','Item','Date','Status'],ex.map(e=>[e.kind,e.what,e.date,stx(e.date)]))+'<h2>Work reminders (due within 3 days)</h2>'+T2(['Task','Due','Priority'],tr.map(t=>[t.title,t.due,t.priority]))}
+ else return null;return{title,body,land}}
+function printDoc(title,body,land){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';document.body.appendChild(f);const old=document.title;
+ const html=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4 ${land?'landscape':'portrait'};margin:12mm}body{font:11px/1.45 system-ui,"Segoe UI",Arial,sans-serif;color:#111}h1{font-size:19px;margin:0}.sub{color:#555;margin:2px 0 12px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #cfd4dc;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef0f6;font-size:10px;text-transform:uppercase}tr{page-break-inside:avoid}thead{display:table-header-group}h2{font-size:14px;margin:16px 0 6px}.m{page-break-inside:avoid;margin-bottom:10px}.pre{font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap}</style></head><body><h1>${esc(title)}</h1><div class="sub">Infra Command Center · generated ${new Date().toLocaleString('en-IN')}${db.prof.name?' · '+esc(db.prof.name):''}</div>${body}</body></html>`;
+ f.onload=()=>{const w=f.contentWindow;document.title=title;const done=()=>{document.title=old;setTimeout(()=>f.remove(),500)};w.onafterprint=done;setTimeout(()=>{try{w.focus();w.print()}catch(e){alert('Printing is blocked in this browser.');done()}},150);setTimeout(()=>{if(document.title===title)done()},180000)};f.srcdoc=html}
+function pdf(k){const r=report(k);if(!r)return;toast('In the print window, choose “Save as PDF” as the destination',4500);printDoc(r.title,r.body,r.land)}
+function mail(list){if(!list.length)return alert('Nothing to mail yet.');
+ const body='Hi IT Team,\n\nPlease renew / extend the following:\n\n'+list.map((e,i)=>`${i+1}. [${e.kind}] ${e.what} - expires ${e.date} (${days(e.date)<0?'EXPIRED':days(e.date)+' days left'})${e.ref?' - ref '+e.ref:''}`).join('\n')+'\n\nKindly confirm once done.\n\nThanks,\n'+(db.prof.name||'');
+ location.href='mailto:'+encodeURIComponent(db.set.email)+'?subject='+encodeURIComponent('Renewal request: firewall access / SSL expiring')+'&body='+encodeURIComponent(body)}
+const icsT=t=>String(t).replace(/\\/g,'\\\\').replace(/[,;]/g,'\\$&').replace(/\r?\n/g,'\\n');
+const fold=l=>{let o='',n=0;for(const ch of l){const w=enc.encode(ch).length;if(n+w>70){o+='\r\n ';n=1}o+=ch;n+=w}return o};
+const hs=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))|0;return(h>>>0).toString(36)};
+function ics(){
+ const items=[...expiries().map(e=>({k:e.kind,w:e.what,d:e.date,win:db.set.lead,ref:e.ref})),...db.tasks.filter(t=>t.remind!=='Off'&&t.status!=='Done'&&t.due).map(t=>({k:'Task',w:t.title,d:t.due,win:3,ref:'',ds:t.notes}))];
+ const out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//InfraTracker//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:Infra Reminders'],st=new Date().toISOString().replace(/[-:]|\.\d+/g,'');let cnt=0;
+ items.forEach(it=>{const end=new Date(it.d+'T00:00:00');if(end<today)return;const sd=new Date(end);sd.setDate(sd.getDate()-it.win);
+  for(const x=new Date(sd<today?today:sd);x<=end;x.setDate(x.getDate()+1)){const n=Math.round((end-x)/864e5),ds=iso(x).replace(/-/g,'');
+   const sum=(n?'⏳ ':'🚨 ')+it.k+' - '+(n?n+' day'+(n>1?'s':'')+' left':it.k==='Task'?'DUE TODAY':'EXPIRES TODAY')+': '+it.w;
+   out.push('BEGIN:VEVENT','UID:infra-'+hs(it.k+it.w+it.d)+'-'+ds+'@local','DTSTAMP:'+st,'DTSTART:'+ds+'T090000','DTEND:'+ds+'T091500','SUMMARY:'+icsT(sum),
+    'DESCRIPTION:'+icsT(it.k+' date: '+it.d+(it.ref?' | Ref: '+it.ref:'')+(it.ds?'\n'+it.ds:'')),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsT(sum),'TRIGGER:PT0S','END:VALARM','END:VEVENT');cnt++}});
+ if(!cnt)return alert('Nothing to export yet. Add firewall access, SSL certificates or tasks with a future date.');
+ out.push('END:VCALENDAR');dl('infra-reminders.ics',out.map(fold).join('\r\n'),'text/calendar');toast(cnt+' daily reminders exported')}
+function demo(){const d=n=>{const x=new Date(today);x.setDate(x.getDate()+n);return iso(x)};
+ db.servers=[{name:'web-01',ip:'10.0.1.11',env:'Production',dc:'DC1',os:'Ubuntu 22.04.4 LTS',machine:'VM',type:'Web Server',apps:'webapp:8080, api:3000',storage:'100 GB',dba:'Name',dbaph:'90000 00000'},{name:'cache-01',ip:'10.0.1.21',env:'Production',dc:'DC1',os:'Ubuntu 22.04.4 LTS',machine:'VM',type:'Cache',apps:'redis:6379',storage:'50 GB'}];
+ db.conns=[{service:'Jenkins',port:'8080',src:'10.0.1.11',dst:'10.0.1.21',start:d(-90),expiry:d(0),ticket:'FW-1001'}];db.ssl=[{domain:'app.example.com',server:'web-01',expiry:d(25),issuer:'DigiCert'}];save();render()}
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,k,v,f}=b.dataset,n=+b.dataset.i,fe=f?$('#frm [name='+f+']'):(b.closest('.prow')?b.closest('.prow').querySelector('textarea'):null);
+ if(a==='go'){$('#mdl').close();$('#side').classList.remove('open');$('#bk').hidden=true;tab=v;q='';render()}
+ else if(a==='burger'){if(innerWidth>900){const c=$('#app').classList.toggle('collapsed');PF.sb=c;savePF()}else{const o=$('#side').classList.toggle('open');$('#bk').hidden=!o}}
+ else if(a==='bkc'){$('#side').classList.remove('open');$('#bk').hidden=true}
+ else if(a==='add'){k==='files'?$('#fup').click():form(k)}else if(a==='edit')form(k,n);else if(a==='csv')csv(k);
+ else if(a==='del'){if(confirm(k==='files'?'Delete this file permanently from this browser?':'Delete this entry?')){if(k==='files')fdel(db.files[n].id).catch(()=>{});db[k].splice(n,1);save();render()}}
+ else if(a==='fopen')fopen(n);else if(a==='fdl')fdl(n);
+ else if(a==='arch'){if(confirm('Move this access to history?')){db.hist.push({...db.conns.splice(n,1)[0],archivedOn:iso(today),reason:'Removed'});save();render()}}
+ else if(a==='cp'){navigator.clipboard.writeText(v).then(()=>toast('Copied ✓')).catch(()=>toast(v))}
+ else if(a==='eye'){const on=b.dataset.s==='1';b.dataset.s=on?'0':'1';b.textContent='🔑 '+(on?'••••••':v)}
+ else if(a==='tog'){const t=db.tasks[n];t.remind=t.remind==='Off'?'On':'Off';save();render();toast('Reminder '+t.remind.toLowerCase())}
+ else if(a==='done'){const t=db.tasks[n];t.status=t.status==='Done'?'Pending':'Done';save();render()}
+ else if(a==='mcopy'){const r=db.monthly[n];navigator.clipboard.writeText('Monthly highlights - '+mlab(r.m)+'\n'+mpts(r).map((p,i)=>(i+1)+'. '+p).join('\n')).then(()=>toast('Copied ✓'))}
+ else if(a==='stat')statModal(v);else if(a==='hist')hist();else if(a==='close')$('#mdl').close();
+ else if(a==='bgp'){db.bg.k=v;save();applyBg();themes()}else if(a==='bgup')$('#bgf').click();else if(a==='bgdel'){db.bg.img='';if(db.bg.k==='custom')db.bg.k='none';save();applyBg();themes()}
+ else if(a==='themes')themes();else if(a==='th'){theme(v);themes()}
+ else if(a==='mail')mail(expiries().filter(x=>days(x.date)<=db.set.lead));
+ else if(a==='mail2')mail(expiries().filter(x=>v==='exp'?days(x.date)<=0:days(x.date)<=db.set.lead));
+ else if(a==='ics')ics();else if(a==='demo')demo();else if(a==='lock'){PROT?location.reload():toast('Password lock is off. Turn it on in Settings')}else if(a==='settings')$('#bSet').click();
+ else if(a==='my'){const h=$('#frm [name=m]'),ny=+h.value.split('-')[0]+ +v;h.value=ny+'-'+h.value.split('-')[1];$('#myr').textContent=ny;$('#msel').textContent=mlab(h.value)}
+ else if(a==='mpick'){const h=$('#frm [name=m]');h.value=h.value.split('-')[0]+'-'+v;document.querySelectorAll('.mb').forEach(x=>x.classList.toggle('on',x===b));$('#msel').textContent=mlab(h.value)}
+ else if(a==='pup'||a==='pdn'){const rw=b.closest('.prow');if(a==='pup'){const pv=rw.previousElementSibling;if(pv)rw.parentNode.insertBefore(rw,pv)}else{const nx=rw.nextElementSibling;if(nx)rw.parentNode.insertBefore(nx,rw)}renum()}
+ else if(a==='mmv'){const r=db.monthly[n],j=+b.dataset.n,t=j+ +b.dataset.d,A=[...mpts(r)];if(t<0||t>=A.length)return;[A[j],A[t]]=[A[t],A[j]];r.pts=A;for(let x=1;x<=5;x++)delete r['p'+x];save();render()}
+ else if(a==='pdf')pdf(k);
+ else if(a==='padd'){$('#prs').insertAdjacentHTML('beforeend',pRow(0,''));renum()}
+ else if(a==='prm'){const rw=b.closest('.prow');if(document.querySelectorAll('#prs .prow').length>1)rw.remove();else rw.querySelector('textarea').value='';renum()}
+ else if(a==='madd')b.previousElementSibling.insertAdjacentHTML('beforeend',mvRow(b.dataset.t));
+ else if(a==='mrm')b.parentElement.remove();
+ else if(a==='aadd')$('#ae').insertAdjacentHTML('beforeend',appRow());else if(a==='arm')b.parentElement.remove();
+ else if(a==='pol'&&fe){fe._prev=fe.value;const end=!!(fe.tagName==='TEXTAREA');fe.value=polish(fe.value,end);toast('Polished ✨ (Undo available)')}
+ else if(a==='undo'&&fe&&fe._prev!=null){fe.value=fe._prev;toast('Restored')}
+ else if(a==='ai'&&fe){navigator.clipboard.writeText('Please fix the grammar and improve the wording of this text. Keep the meaning and keep it short:\n\n'+fe.value).then(()=>{toast('Prompt copied. Paste it in Claude');window.open('https://claude.ai/new','_blank')}).catch(()=>toast('Could not copy'))}
+ else if(a==='reuse'){const r={...db.hist[n]};delete r.archivedOn;delete r.reason;r.start=iso(today);r.expiry='';$('#mdl').close();form('conns',null,r)}
+ else if(a==='hdel'){if(confirm('Delete this history record permanently?')){db.hist.splice(n,1);save();hist()}}});
+$('#bSet').onclick=()=>{let want=PROT;
+ $('#frm').innerHTML=`<div class="fh">⚙️ Settings & profile</div><div class="bar" style="margin:10px 0"><span id="pv">${me()}</span><input type="file" id="pic" accept="image/*" hidden><button type="button" class="btn s" id="pb">📷 Change photo</button><button type="button" class="btn s d" id="pr">Remove photo</button></div>
+ <div class="grid"><div><label>Your name</label><input id="sn" value="${esc(db.prof.name)}"></div><div><label>IT team email</label><input id="se" type="email" value="${esc(db.set.email)}"></div><div><label>Warn before expiry (days)</label><input id="sl" type="number" min="1" value="${db.set.lead}"><small>Calendar reminders repeat every day from this many days before each expiry.</small></div></div>
+ <label style="margin-top:14px">🔒 Password lock</label><div class="bar" style="margin:4px 0 8px"><span class="tg ${PROT?'on':''}" id="pt" title="Turn password lock on or off"></span><span class="pill" id="ps"></span><span class="mu">Turn it on only when you need it</span></div><div id="pwx"></div>
+ <label style="margin-top:14px">📂 Where your data is stored</label><div class="bar" style="margin:4px 0"><span class="pill ${FH?'g':'b'}">${FH?'📂 Folder: '+esc(FH.name):'🌐 This browser'}</span><button type="button" class="btn s" id="dch" ${window.showDirectoryPicker?'':'disabled'}>📁 ${FH?'Change folder…':'Choose folder…'}</button>${FH?'<button type="button" class="btn s" id="dsn">💾 Save now</button><button type="button" class="btn s" id="dbr">↩ Move back to browser</button>':''}</div>
+ <small>${window.showDirectoryPicker?'Tip: create a dedicated folder (for example InfraData) and pick it. Your data is saved as infra-data.json, and uploaded files are kept encrypted in a files subfolder.':'This browser cannot save to a chosen folder. Use Chrome, Edge, Brave or Opera for that, or use Backup.'}</small>
+ <div class="bar end"><button type="button" class="btn" id="cx">Cancel</button><button class="btn p">💾 Save</button></div>`;
+ const pwx=()=>{$('#ps').textContent=want?'ON':'OFF';$('#ps').className='pill '+(want?'g':'');
+  $('#pwx').innerHTML=PROT?`<div class="grid"><div><label>Current password${want?' (only to change it)':' (needed to turn off)'}</label><input id="sc" type="password" autocomplete="current-password"></div>${want?'<div><label>New password (leave blank to keep)</label><input id="sp" type="password" autocomplete="new-password"></div>':''}</div>`
+   :(want?'<div class="grid"><div><label>New password (min 6 characters)</label><input id="sp" type="password" autocomplete="new-password"></div><div><label>Confirm password</label><input id="sp2" type="password" autocomplete="new-password"></div></div>':'')};
+ pwx();$('#pt').onclick=()=>{want=!want;$('#pt').classList.toggle('on',want);pwx()};
+ $('#dlg').showModal();$('#cx').onclick=()=>$('#dlg').close();$('#pb').onclick=()=>$('#pic').click();if($('#dch'))$('#dch').onclick=()=>{$('#dlg').close();chooseFolder()};if($('#dsn'))$('#dsn').onclick=()=>{save();pq.then(()=>toast('Saved to the folder ✓'))};if($('#dbr'))$('#dbr').onclick=()=>{$('#dlg').close();moveBack()};$('#pr').onclick=()=>{db.prof.pic='';$('#pv').innerHTML=me()};
+ $('#pic').onchange=e=>{const fl=e.target.files[0];if(!fl)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);db.prof.pic=c.toDataURL('image/jpeg',.85);$('#pv').innerHTML=me()};im.src=URL.createObjectURL(fl)};
+ $('#frm').onsubmit=async e=>{e.preventDefault();let nk=null,ns=null;
+  try{if(PROT){const np=want?$('#sp').value:'';if(!want||np){if(!await okPw($('#sc').value))return alert('Current password is wrong.')}
+    if(want&&np){if(np.length<6)return alert('Use at least 6 characters.');ns=crypto.getRandomValues(new Uint8Array(16));nk=await kdf(np,ns)}}
+   else if(want){const np=$('#sp').value;if(np.length<6)return alert('Use at least 6 characters.');if(np!==$('#sp2').value)return alert('Passwords do not match.');ns=crypto.getRandomValues(new Uint8Array(16));nk=await kdf(np,ns)}
+  }catch(x){return alert('Password lock needs a secure browser context. Open this file directly in Chrome, Edge or Firefox.')}
+  db.prof.name=$('#sn').value.trim();PF.name=db.prof.name;savePF();db.set.email=$('#se').value.trim();db.set.lead=+$('#sl').value||30;
+  if(PROT&&!want){PROT=false;toast('Password lock turned off')}else if(nk){KEY_=nk;SALT=ns;PROT=true;toast('Password lock is on 🔒')}
+  save();hdr();render();$('#dlg').close()}};
+$('#bExp').onclick=()=>pq.then(()=>{if(!PROT)toast('Backup is not encrypted because password lock is off');dl('infra-backup-'+iso(today)+'.json',PROT?vblob():JSON.stringify(db),'application/json')});
+$('#bImp').onclick=()=>$('#fImp').click();
+$('#fImp').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;
+ try{const j=JSON.parse(await fl.text());let d;
+  if(j.ct){const pw=prompt('Password used for this backup:');if(!pw)return;const k=await kdf(pw,ub(j.salt));d=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.iv)},k,ub(j.ct))))}else if(j.servers)d=j;else throw 0;
+  if(!confirm('Replace the current data with this backup?'))return;const keep={p:db.prof,k:db.fk,f:db.files};db=norm(d);if(!db.prof.name)db.prof=keep.p;db.fk=keep.k;db.files=keep.f;save();render();hdr()}catch(x){alert('Could not read the backup (wrong password or invalid file).')}};
+boot();
+</script></body></html>
